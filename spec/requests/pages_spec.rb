@@ -29,6 +29,15 @@ RSpec.describe "Pages", type: :request do
     end
   end
 
+  describe "the footer" do
+    it "links to the project's Openstage page, followable" do
+      get about_path
+      link = response.body[%r{<a [^>]*href="https://openstage\.dev/tuxnotfound/goal_atlas"[^>]*>}]
+      expect(link).to be_present
+      expect(link).not_to include("nofollow")
+    end
+  end
+
   describe "GET /sitemap.xml" do
     it "lists the new informational pages" do
       get sitemap_path
