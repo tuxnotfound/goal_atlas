@@ -23,3 +23,8 @@ production:
     class: StorageBackupJob
     queue: default
     schedule: at 3:20am every day
+
+  nightly_wall_build:
+    class: WallBuildJob
+    queue: default
+    schedule: at 3:40am every day
