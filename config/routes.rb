@@ -70,5 +70,5 @@ Rails.application.routes.draw do
   get "wall/:filename", to: "wall_sprites#show", as: :wall_sprite,
       constraints: { filename: /wall-[a-f0-9]+\.webp/ }
 
-  root "tournaments#index"
+  root "home#show"
 end

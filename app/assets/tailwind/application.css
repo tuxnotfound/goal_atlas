@@ -22,3 +22,214 @@
 @media (min-width: 360px) { .hero-podium-fit { zoom: 0.78; } }
 @media (min-width: 400px) { .hero-podium-fit { zoom: 0.88; } }
 @media (min-width: 440px) { .hero-podium-fit { zoom: 1;    } }
+
+/* ─── Landing wall ───────────────────────────────────────────────────────
+   The landing page (home/show) is one screen of player faces. Every face is
+   a tile of one sprite, placed by --c/--r on a sheet of --wall-cols by
+   --wall-rows; wall_style and wall_face_tag set those inline. The tiles
+   scale with the window, and the sheet holds more rows than a screen shows,
+   so the wall is full at any size.
+
+   A dark veil lies over the grid with one round hole in it: the spotlight.
+   The veil is twice the wall's size with the hole at its centre, so sliding
+   the veil moves the hole and the wall stays covered. It slides by transform
+   only, which the browser can do without repainting 300 faces every frame.
+   --wall-x/--wall-y are the hole's offset from the wall's centre, in
+   percent of the veil's own size: 18% -8% is 86% across, 34% down. The wall
+   Stimulus controller sets them from the pointer; until the pointer first
+   moves, the drift animation walks the hole around the panel. */
+.wall {
+  --wall-x: 18%;
+  --wall-y: -8%;
+  position: relative;
+  overflow: hidden;
+  min-height: 600px;
+  background: #051a0f;
+}
+
+.wall-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(60px, 4.7vw, 104px), 1fr));
+  gap: 2px;
+  align-content: start;
+}
+
+.wall-face,
+.wall-result-face {
+  background-color: #f5e7b8;
+  background-image: var(--wall-sprite);
+  background-repeat: no-repeat;
+  background-size: calc(var(--wall-cols) * 100%) calc(var(--wall-rows) * 100%);
+  background-position:
+    calc(var(--c) / (var(--wall-cols) - 1) * 100%)
+    calc(var(--r) / (var(--wall-rows) - 1) * 100%);
+}
+
+.wall-face { position: relative; display: block; aspect-ratio: 52 / 57; }
+
+/* A face under the pointer, or one the search matched, rises above the veil. */
+.wall-face:hover,
+.wall-face--hit { z-index: 3; outline: 2px solid #f0c870; outline-offset: -2px; }
+.wall-face--hit { animation: wall-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+
+.wall-face:hover::after {
+  content: attr(aria-label) " · " attr(data-code) " · " attr(data-record);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  z-index: 5;
+  transform: translateX(-50%);
+  padding: 4px 9px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0a3520;
+  background: #f5e7b8;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+}
+
+.wall-veil {
+  position: absolute;
+  left: -50%;
+  top: -50%;
+  z-index: 2;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  background: radial-gradient(circle clamp(190px, 17vw, 400px) at 50% 50%, transparent 0, transparent 36%, rgb(5 26 15 / 0.86) 100%);
+  transform: translate(var(--wall-x), var(--wall-y));
+  animation: wall-drift 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.wall--live .wall-veil { animation: none; }
+
+/* The panel lets the pointer through to the faces around its text. Its backing
+   is a dark plate with soft edges: a face the spotlight or the search lights up
+   must never sit behind a word. */
+.wall-panel {
+  --wall-panel-top: clamp(48px, 11vh, 150px);
+  position: relative;
+  z-index: 4;
+  box-sizing: border-box;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--wall-panel-top) 24px 56px;
+  text-align: center;
+  pointer-events: none;
+}
+.wall-panel::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--wall-panel-top) - 36px) 28px 20px;
+  z-index: -1;
+  border-radius: 28px;
+  background: rgb(5 26 15 / 0.94);
+  box-shadow: 0 0 56px 36px rgb(5 26 15 / 0.94);
+}
+.wall-panel :is(a, button, input) { pointer-events: auto; }
+
+/* On a phone the panel is as wide as the wall, so the faces get two rows of
+   their own above it and two below, and the spotlight walks those rows. */
+@media (max-width: 640px) {
+  .wall-panel { --wall-panel-top: 212px; padding-bottom: 212px; }
+  .wall-panel::before {
+    inset: calc(var(--wall-panel-top) - 28px) 0 184px;
+    border-radius: 0;
+    box-shadow: 0 0 40px 24px rgb(5 26 15 / 0.94);
+  }
+  .wall-veil { animation-name: wall-drift-narrow; animation-duration: 22s; }
+}
+
+.wall-input {
+  width: 100%;
+  height: 60px;
+  padding: 0 22px;
+  border: 2px solid #c89942;
+  border-radius: 8px;
+  background: #f5e7b8;
+  color: #0a3520;
+  font-size: 19px;
+  font-weight: 600;
+  box-shadow: 0 14px 30px rgb(0 0 0 / 0.45);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.wall-input::placeholder { color: #6b5a2a; }
+/* The browser's own clear button is bright blue. Draw it in the page's green. */
+.wall-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-left: 10px;
+  cursor: pointer;
+  background: no-repeat center / 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='%230a3520' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.wall-input:focus {
+  outline: none;
+  border-color: #fef0c8;
+  box-shadow: 0 0 0 4px rgb(240 200 112 / 0.35), 0 14px 30px rgb(0 0 0 / 0.45);
+}
+
+.wall-idea,
+.wall-button {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgb(200 153 66 / 0.5);
+  background: rgb(10 53 32 / 0.75);
+  color: #f0c870;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.wall-idea { min-height: 44px; padding: 0 16px; border-radius: 22px; font-size: 14px; }
+.wall-button { min-height: 46px; padding: 0 22px; border-color: #c89942; border-radius: 6px; font-size: 15px; font-weight: 700; letter-spacing: 0.03em; }
+.wall-idea:hover,
+.wall-button:hover { border-color: #f5e7b8; background: #f5e7b8; color: #0a3520; }
+
+.wall-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 8px;
+  background: #f5e7b8;
+  color: #0a3520;
+  text-align: left;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.wall-result:hover { background: #fef0c8; transform: translateY(-2px); }
+.wall-result-face { flex-shrink: 0; width: 40px; aspect-ratio: 52 / 57; border-radius: 5px; }
+
+.wall-idea:focus-visible,
+.wall-button:focus-visible,
+.wall-result:focus-visible { outline: 2px solid #fef0c8; outline-offset: 3px; }
+
+@keyframes wall-pop {
+  from { transform: scale(0.7); opacity: 0.2; }
+  to { transform: none; opacity: 1; }
+}
+/* Right of the panel, left of it, and back: the crossings pass behind the panel. */
+@keyframes wall-drift {
+  0% { transform: translate(18%, -8%); }
+  33% { transform: translate(-18%, 10%); }
+  66% { transform: translate(-17.5%, -13%); }
+  100% { transform: translate(18.5%, 13%); }
+}
+/* Along the rows above the panel, then along the rows below it. */
+@keyframes wall-drift-narrow {
+  0% { transform: translate(-15%, -21%); }
+  45% { transform: translate(15%, -21%); }
+  55% { transform: translate(15%, 21%); }
+  100% { transform: translate(-15%, 21%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-veil,
+  .wall-face--hit { animation: none; }
+  .wall-input,
+  .wall-idea,
+  .wall-button,
+  .wall-result { transition: none; }
+}

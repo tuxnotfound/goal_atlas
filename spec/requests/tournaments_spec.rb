@@ -28,12 +28,6 @@ RSpec.describe "Tournaments", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("No tournaments in the archive yet")
     end
-
-    it "is the application root" do
-      get "/"
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include("World Cups")
-    end
   end
 
   describe "GET /world-cups/:year" do

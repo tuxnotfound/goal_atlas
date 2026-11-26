@@ -52,12 +52,15 @@
           The Goal Atlas
         <% end %>
 
-        <%= form_with url: search_path, method: :get, local: true,
-                      class: "order-3 sm:order-2 w-full sm:w-auto sm:flex-1 sm:max-w-md" do |f| %>
-          <%= f.search_field :q, value: params[:q],
-                placeholder: "Search teams, players, tournaments…",
-                class: "w-full px-3 py-2 rounded-md bg-[#051a0f] placeholder-[#8aa898] border border-[#c89942]/30 focus:border-[#c89942] focus:outline-none text-sm text-[#e8d99c]",
-                autocomplete: "off" %>
+        <%# The landing page has its own, larger search box. %>
+        <% unless content_for?(:without_header_search) %>
+          <%= form_with url: search_path, method: :get, local: true,
+                        class: "order-3 sm:order-2 w-full sm:w-auto sm:flex-1 sm:max-w-md" do |f| %>
+            <%= f.search_field :q, value: params[:q],
+                  placeholder: "Search teams, players, tournaments…",
+                  class: "w-full px-3 py-2 rounded-md bg-[#051a0f] placeholder-[#8aa898] border border-[#c89942]/30 focus:border-[#c89942] focus:outline-none text-sm text-[#e8d99c]",
+                  autocomplete: "off" %>
+          <% end %>
         <% end %>
 
         <nav class="order-2 sm:order-3 flex items-center gap-5 text-sm">
@@ -74,7 +77,8 @@
       </div>
     </header>
 
-    <main class="grow max-w-7xl w-full mx-auto px-6 py-8">
+    <%# A page that runs edge to edge (the landing page) names its own classes. %>
+    <main class="<%= content_for?(:main_class) ? content_for(:main_class) : "grow max-w-7xl w-full mx-auto px-6 py-8" %>">
       <%= yield %>
     </main>
 
