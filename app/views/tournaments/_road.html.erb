@@ -1,0 +1,44 @@
+<%# The road from the groups to the final: one arena that every stage fills. The road controller
+    switches stages, plays them through, follows a team, and moves the teams that go through. %>
+<% road = page.road %>
+<% first = road.stages.first.key %>
+<% sheet = page.wall&.scorers %>
+<section id="road" class="wc-wrap wc-section" data-controller="road"
+         data-road-fates-value="<%= road.fates.to_json %>" data-road-played-value="<%= road.played.to_json %>"
+         data-road-names-value="<%= road_team_names(road).to_json %>" data-road-notes-value="<%= stage_notes(road).to_json %>">
+  <p class="wc-kicker"><%= page.hero.teams %> teams · <%= page.hero.matches %> matches · one champion</p>
+  <h2 class="wc-display wc-h2">The road to the final</h2>
+  <div class="wc-road-bar">
+    <div class="wc-rail" role="group" aria-label="Pick a stage">
+      <% road.stages.each_with_index do |stage, index| %>
+        <span class="wc-rail-link<%= ' is-first' if index.zero? %>" data-road-target="link" aria-hidden="true"></span>
+        <button type="button" class="wc-stg<%= ' is-on' if index.zero? %>" aria-pressed="<%= index.zero? %>"
+                data-road-target="stage" data-key="<%= stage.key %>" data-label="<%= stage.label %>" data-action="road#pick">
+          <%= stage.label %><span class="wc-stg-n"><%= stage.count if stage.count > 1 %></span>
+        </button>
+      <% end %>
+    </div>
+    <% if road.stages.size > 1 %>
+      <button type="button" class="wc-play" aria-pressed="false" data-road-target="play" data-action="road#togglePlay">
+        <span class="wc-play-ic" aria-hidden="true"></span><span data-road-target="playLabel">Play it through</span>
+      </button>
+    <% end %>
+  </div>
+  <p class="wc-road-line" aria-live="polite" data-road-target="line">Click a team to follow its road. A dot marks each stage it reached.</p>
+  <div class="wc-arena" style="height: <%= road.height %>px" role="group" aria-label="<%= road.stages.first.label %>" data-road-target="arena">
+    <% road.cards.each_with_index do |card, index| %>
+      <%= render "tournaments/group_card", card:, index:, visible: card.stage == first %>
+    <% end %>
+    <% road.tiles.each do |tile| %>
+      <%= render "tournaments/knockout_tile", tile:, first:, sheet:, goals_by_match: page.goals_by_match %>
+    <% end %>
+    <div class="wc-trip" data-road-target="layer" aria-hidden="true"></div>
+  </div>
+  <div class="wc-road-foot">
+    <button type="button" class="wc-step is-gone" data-road-target="prev" data-action="road#prev">←</button>
+    <p class="wc-road-note" data-road-target="note"><%= stage_notes(road)[first] %></p>
+    <button type="button" class="wc-step is-next<%= ' is-gone' if road.stages.one? %>" data-road-target="next" data-action="road#next">
+      <%= "#{road.stages.second.label} →" if road.stages.many? %>
+    </button>
+  </div>
+</section>

@@ -1,0 +1,43 @@
+<%# One knockout match in the arena. Its two sides face each other across the middle, or stack;
+    the scorers are faces cut from the World Cup's sprite. %>
+<% sides = tile_sides(tile, goals_by_match) %>
+<% note = tile_note(tile) %>
+<div class="<%= tile_classes(tile, first) %>" style="<%= unit_style(tile.rect, tile.zoom) %>"
+     data-road-target="unit" data-stage="<%= tile.stage %>" data-third="<%= tile.third %>">
+  <div class="wc-mt-in">
+    <p class="wc-mt-kick"><%= tile_kicker(tile) %></p>
+    <div class="wc-mt-teams">
+      <% sides.each_with_index do |side, index| %>
+        <% if index == 1 %><span class="wc-display wc-mt-dash" aria-hidden="true">–</span><% end %>
+        <% team = side[:team] %>
+        <div class="wc-mt-side is-<%= side[:side] %><%= ' is-win' if side[:win] %>">
+          <% if team %>
+            <button type="button" class="wc-mt-team" title="Follow <%= team.name %>" aria-pressed="false" data-action="road#follow"
+                    data-team="<%= team.id %>" data-side="<%= side[:side] %>" data-flag="<%= team.flag_emoji %>" data-name="<%= team.name %>">
+              <span><%= team.flag_emoji %></span><span class="wc-mt-name"><%= side[:label] %></span>
+            </button>
+          <% else %>
+            <span class="wc-mt-team is-tbd"><span class="wc-mt-name"><%= side[:label] %></span></span>
+          <% end %>
+          <span class="wc-display wc-mt-score"><%= side[:score] || "–" %></span>
+          <span class="wc-mt-goals">
+            <% side[:goals].each do |goal| %>
+              <span class="wc-mt-g" title="<%= goal[:title] %>">
+                <% if goal[:own] %>
+                  <span class="wc-mt-face is-og">OG</span>
+                <% else %>
+                  <%= sprite_face(sheet, goal[:player], "wc-mt-face") %>
+                <% end %>
+                <span class="wc-mt-gl"><%= goal[:label] %></span>
+              </span>
+            <% end %>
+          </span>
+        </div>
+      <% end %>
+    </div>
+    <% if note %><p class="wc-mt-note"><%= note %></p><% end %>
+    <% if tile.match %>
+      <%= link_to tile.stage == "final" && !tile.third ? "See the whole final →" : "Match page →", match_path(tile.match), class: "wc-mt-link" %>
+    <% end %>
+  </div>
+</div>

@@ -19,7 +19,7 @@ module WorldCupsHelper
     return "" unless from && to
 
     start = from.month == to.month ? from.day.to_s : from.strftime("%-d %b")
-    "#{start} to #{to.strftime('%-d %b')}".tr(" ", " ")
+    "#{start} to #{to.strftime('%-d %b')}".tr(" ", "\u00a0")
   end
 
   # "Kylian Mbappé, 8 goals"; "Villa, Forlán, Müller and Sneijder, 5 goals each";
@@ -33,7 +33,7 @@ module WorldCupsHelper
       elsif players.size <= 4 then players.map { surname(it.name) }.to_sentence(last_word_connector: " and ")
       else "#{number_word(players.size)} players"
       end
-    "#{names}, #{edition.top_goals} #{'goal'.pluralize(edition.top_goals)}#{' each' unless players.one?}"
+    "#{names}, #{edition.top_goals}\u00a0#{'goal'.pluralize(edition.top_goals)}#{' each' unless players.one?}"
   end
 
   # The play mark on each row: a ring that fills with the share of goals you can watch here.
@@ -62,6 +62,12 @@ module WorldCupsHelper
   def sprite_style(sheet, index)
     "--sprite: url(#{wall_sprite_path(filename: sheet.sprite)}); --cols: #{sheet.columns}; " \
       "--rows: #{sheet.rows}; --c: #{index % sheet.columns}; --r: #{index / sheet.columns}"
+  end
+
+  # "Best player · Top scorer · Goalkeeper · Young player", from the awards this World Cup had.
+  def awards_kicker(awards)
+    singles = awards.singles.map { { "Golden Glove" => "Goalkeeper", "Best Young Player" => "Young player" }.fetch(it.award) }
+    [("Best player" if awards.ball), ("Top scorer" if awards.boot), *singles].compact.join(" · ")
   end
 
   def initials(name)
