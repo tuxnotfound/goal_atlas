@@ -1,95 +1,50 @@
 <% seo_for title: "World Cups",
            description: "Every FIFA World Cup, from 1930 onwards: champions, results, top scorers, golden ball winners, and goal highlights." %>
+<% content_for :main_class, "grow flex flex-col" %>
+<% content_for :head do %>
+  <%= preload_link_tag "fraunces-latin-opsz-normal.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
+<% end %>
 
-<div class="max-w-6xl mx-auto">
-  <div class="mb-8">
-    <h1 class="font-serif text-4xl font-bold text-[#f0c870]">World Cups</h1>
-    <p class="text-[#8aa898] mt-1">
-      <% if @tournaments.any? %>
-        <%= pluralize(@tournaments.size, "edition") %> in the archive.
-      <% else %>
-        No tournaments in the archive yet.
-      <% end %>
-    </p>
-  </div>
-
-  <% if @tournaments.any? %>
-    <%# Each card mirrors the hero card's vocabulary: cream parchment, gold
-        border, world map watermark behind the type, the painterly trophy
-        anchored top-right so only the top portion is visible inside the card. %>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <% map_asset    = Rails.public_path.join("hero_world_map.png") %>
-      <% trophy_asset = Rails.public_path.join("hero_trophy.png") %>
-
-      <% @tournaments.each do |tournament| %>
-        <%= link_to tournament_path(tournament),
-                    class: "relative block h-full overflow-hidden rounded-md border-2 border-[#c89942]/60 shadow-md shadow-black/25 hover:border-[#f0c870] hover:shadow-lg hover:-translate-y-0.5 transition duration-200 min-h-60",
-                    style: "background:#f5e7b8;" do %>
-
-          <%# World map watermark %>
-          <% if File.exist?(map_asset) %>
-            <div class="absolute inset-0 pointer-events-none opacity-20">
-              <%= image_tag "/hero_world_map.png", alt: "", class: "w-full h-full object-cover" %>
-            </div>
-          <% else %>
-            <div class="absolute inset-0 pointer-events-none text-[#1c5c3f] opacity-[0.1]">
-              <%= render "tournaments/world_map_svg" %>
-            </div>
-          <% end %>
-
-          <%# Soft paper texture overlay (cheaper than the full hero gradient) %>
-          <div class="absolute inset-0 pointer-events-none opacity-50"
-               style="background:
-                      radial-gradient(circle at 25% 15%, rgba(200,153,66,0.22), transparent 55%),
-                      radial-gradient(circle at 80% 80%, rgba(28,92,63,0.16), transparent 50%),
-                      radial-gradient(circle at 60% 40%, rgba(255,255,255,0.45), transparent 45%);"></div>
-
-          <%# Decorative inner frame %>
-          <div class="absolute inset-2 border border-[#c89942]/30 rounded pointer-events-none"></div>
-
-          <%# Trophy anchored top-right; only the globe + figures peek into the
-              card, the body extends below and is clipped by overflow-hidden. %>
-          <% if File.exist?(trophy_asset) %>
-            <%= image_tag "/hero_trophy.png", alt: "",
-                  class: "absolute top-2 -right-2 h-40 w-auto pointer-events-none drop-shadow-lg select-none" %>
-          <% end %>
-
-          <%# Content sits on top of the backdrops. %>
-          <div class="relative p-5">
-            <div class="text-[10px] uppercase tracking-[0.25em] text-[#c89942] font-semibold mb-1">
-              <%= tournament.host_countries.join(", ") %>
-            </div>
-
-            <h2 class="font-serif text-4xl font-bold text-[#0a3520] tabular-nums leading-none">
-              <%= tournament.year %>
-            </h2>
-
-            <% if tournament.winner_team %>
-              <div class="mt-3">
-                <div class="text-[10px] uppercase tracking-[0.3em] text-[#c89942] font-bold mb-1 flex items-center gap-1.5">
-                  <span class="text-[#c89942]">★</span>
-                  <span>Champion</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="text-2xl leading-none"><%= tournament.winner_team.flag_emoji %></span>
-                  <span class="font-serif text-lg font-bold text-[#0a3520] leading-tight">
-                    <%= tournament.winner_team.name %>
-                  </span>
-                </div>
-              </div>
-            <% end %>
-
-            <% if tournament.total_matches || tournament.total_goals %>
-              <div class="text-xs text-[#c89942] mt-4 tabular-nums tracking-wider">
-                <%= [
-                  tournament.total_matches && "<span class='font-bold text-[#0a3520]'>#{tournament.total_matches}</span> matches".html_safe,
-                  tournament.total_goals && "<span class='font-bold text-[#0a3520]'>#{tournament.total_goals}</span> goals".html_safe
-                ].compact.join(" · ").html_safe %>
-              </div>
-            <% end %>
-          </div>
+<% editions = @list.editions %>
+<div class="wc-page grow" data-controller="champions">
+  <section class="wc-index-hero">
+    <% if @wall %>
+      <div class="wc-mosaic" aria-hidden="true">
+        <% @wall.faces.first(90).each_with_index do |_face, index| %>
+          <span class="wc-face" style="<%= sprite_style(@wall, index) %>"></span>
         <% end %>
+      </div>
+    <% end %>
+    <div class="wc-veil" aria-hidden="true"></div>
+    <div class="wc-trophy" aria-hidden="true">
+      <span class="wc-trophy-glow"></span>
+      <%= image_tag "/hero_trophy.png", alt: "", class: "wc-trophy-img" %>
+    </div>
+    <div class="wc-wrap wc-index-hero-text">
+      <% if editions.any? %>
+        <p class="wc-kicker"><%= editions.last.tournament.year %> to <%= editions.first.tournament.year %></p>
+      <% end %>
+      <h1 class="wc-display wc-index-title">World Cups</h1>
+      <% if editions.any? %>
+        <p class="wc-index-dek"><%= number_word(editions.size).capitalize %> tournaments. Every match, every goal, and the players who scored them.</p>
+        <div class="wc-champs" role="group" aria-label="Show one nation's titles">
+          <% @list.champions.each do |champion| %>
+            <button type="button" class="wc-champ" aria-pressed="false" data-champions-target="chip"
+                    data-action="champions#pick" data-team="<%= champion.team.id %>" data-line="<%= champion_line(champion) %>">
+              <span><%= champion.team.flag_emoji %></span><span><%= champion.team.name %></span><b><%= champion.titles.size %></b>
+            </button>
+          <% end %>
+        </div>
+        <p class="wc-champ-line" aria-live="polite" data-champions-target="line"></p>
+      <% else %>
+        <p class="wc-index-dek">No tournaments in the archive yet.</p>
       <% end %>
     </div>
-  <% end %>
+  </section>
+
+  <section class="wc-wrap wc-bands" aria-label="Every World Cup">
+    <% editions.each_with_index do |edition, index| %>
+      <%= render "tournaments/edition_band", edition:, number: editions.size - index %>
+    <% end %>
+  </section>
 </div>

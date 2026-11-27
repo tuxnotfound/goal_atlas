@@ -69,6 +69,10 @@ class Goal < ApplicationRecord
   # player's personal scoring record — otherwise a defender's own goals would
   # inflate their tally and could even top a Golden Boot leaderboard.
   scope :excluding_own_goals, -> { where.not(goal_type: GOAL_TYPES[:own_goal]) }
+  # The goals with a video you can watch here: the rule behind #video_validated?, in SQL.
+  scope :with_watchable_video, -> {
+    where(id: VideoLink.kept.active.validated.where(linkable_type: "Goal").select(:linkable_id))
+  }
   scope :against_team, ->(team) {
     joins(:match)
       .where("matches.home_team_id = :id OR matches.away_team_id = :id", id: team.id)

@@ -18,9 +18,7 @@ RSpec.describe "Tournaments", type: :request do
       create(:tournament, :wc_2022)
 
       get tournaments_path
-      idx_2022 = response.body.index("2022")
-      idx_2018 = response.body.index("2018")
-      expect(idx_2022).to be < idx_2018
+      expect(response.body.scan(%r{href="/world-cups/(\d{4})"}).flatten).to eq(%w[2022 2018])
     end
 
     it "renders an empty-state message when there are no tournaments" do

@@ -2,9 +2,8 @@ class TournamentsController < ApplicationController
   TOP_SCORERS_LIMIT = 10
 
   def index
-    @tournaments = Tournament.kept
-                              .includes(:winner_team)
-                              .order(year: :desc)
+    @list = Tournaments::ListService.new.tap(&:call)
+    @wall = Wall.current
   end
 
   def show

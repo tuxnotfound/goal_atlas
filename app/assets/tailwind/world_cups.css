@@ -1,0 +1,99 @@
+/* ─── World Cups: the index and the page of one World Cup ─────────────────
+   A night-match look: deep green, Fraunces years and names in gold, player
+   faces cut from sprites. Classes start with wc- so they never meet the
+   rest of the site's. */
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("fraunces-latin-opsz-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("fraunces-latin-ext-opsz-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+.wc-page { background: #06140d; color: #e8e2cc; }
+.wc-page a { color: inherit; }
+.wc-display { font-family: Fraunces, ui-serif, Georgia, serif; font-optical-sizing: auto; }
+.wc-wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 32px; box-sizing: border-box; }
+.wc-kicker { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: #c89942; }
+.wc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* A face cut from a sprite: --sprite, --cols, --rows and the tile's --c and --r. */
+.wc-face { display: block; background-image: var(--sprite); background-repeat: no-repeat;
+  background-size: calc(var(--cols) * 100%) calc(var(--rows) * 100%);
+  background-position: calc(var(--c) / max(var(--cols) - 1, 1) * 100%) calc(var(--r) / max(var(--rows) - 1, 1) * 100%); }
+.wc-initials { display: inline-flex; align-items: center; justify-content: center; background: #102b1e; color: #c9c3ad; font-weight: 700; }
+
+/* The painted trophy, standing in the banner's floodlight. */
+.wc-trophy { position: absolute; z-index: 1; right: max(24px, calc(50% - 620px + 48px)); bottom: 0; width: 300px; height: 450px; pointer-events: none; }
+.wc-trophy-glow { position: absolute; left: 50%; top: 36%; width: 620px; height: 620px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(240, 200, 112, .30) 0%, rgba(240, 200, 112, .10) 36%, rgba(240, 200, 112, 0) 68%); }
+.wc-trophy-img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 20px 34px rgba(0, 0, 0, .6)); }
+@media (max-width: 900px) { .wc-trophy { display: none; } }
+
+/* ─── The index ─────────────────────────────────────────────────────────── */
+.wc-index-hero { position: relative; overflow: hidden; min-height: 520px; }
+.wc-mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 2px; align-content: start; opacity: .55; }
+.wc-mosaic .wc-face { aspect-ratio: 104 / 114; filter: grayscale(.85) contrast(1.05); }
+.wc-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 20, 13, .72) 0%, rgba(6, 20, 13, .86) 55%, #06140d 100%); }
+.wc-index-hero-text { position: relative; z-index: 2; padding-top: 104px; padding-bottom: 64px; }
+.wc-index-hero-text > * { max-width: 760px; }
+.wc-index-title { margin: 14px 0 0; font-size: clamp(3.4rem, 8vw, 7.2rem); font-weight: 800; line-height: .92; letter-spacing: -.035em; color: #f0c870; }
+.wc-index-dek { margin: 18px 0 0; max-width: 560px; font-size: 19px; line-height: 1.5; color: #e8e2cc; }
+.wc-champs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 34px; }
+.wc-champ { appearance: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid rgba(240, 200, 112, .28); background: rgba(6, 20, 13, .6); color: #e8e2cc; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
+.wc-champ:hover { border-color: #f0c870; }
+.wc-champ.is-on { background: #f0c870; border-color: #f0c870; color: #06140d; }
+.wc-champ b { font-family: Fraunces, ui-serif, Georgia, serif; font-weight: 800; color: #f0c870; }
+.wc-champ.is-on b { color: #06140d; }
+.wc-champ-line { margin: 12px 0 0; min-height: 22px; font-size: 14px; color: #8f9e92; }
+
+.wc-bands { padding-bottom: 80px; }
+.wc-band { position: relative; display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 36px; min-height: 120px; padding: 18px 32px; border-top: 1px solid rgba(240, 200, 112, .12); text-decoration: none; transition: background .25s ease, opacity .25s ease; }
+.wc-band:hover { background: #0b2217; color: #e8e2cc; }
+.wc-band.is-dim { opacity: .28; }
+.wc-band-year, .wc-band-main { display: flex; flex-direction: column; min-width: 0; }
+.wc-band-year { gap: 8px; }
+.wc-band-main { gap: 10px; }
+.wc-yr { font-size: 72px; font-weight: 800; line-height: .9; letter-spacing: -.03em; color: #f0c870; font-variant-numeric: lining-nums tabular-nums; }
+.wc-no { font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #8f9e92; }
+.wc-where { font-size: 12.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #c89942; }
+.wc-cname { display: flex; align-items: baseline; gap: 12px; font-size: 34px; font-weight: 600; line-height: 1.05; color: #f5efdc; }
+.wc-cflag { font-size: 27px; }
+.wc-facts { display: grid; grid-template-columns: 84px minmax(0, 1fr) 150px; align-items: start; gap: 24px; }
+.wc-fact { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.wc-fk { font-size: 11.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #8f9e92; }
+.wc-fv { font-size: 15px; line-height: 1.4; color: #e8e2cc; }
+.wc-fnum { font-size: 30px; font-weight: 800; line-height: 1; color: #f5efdc; font-variant-numeric: lining-nums tabular-nums; }
+
+/* Video: a play mark whose ring fills with the share of goals you can watch. */
+.wc-vid { display: inline-flex; align-items: center; gap: 10px; min-height: 30px; }
+.wc-vid-ic { position: relative; flex: 0 0 26px; width: 26px; height: 26px; }
+.wc-vid-ic::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#f0c870 calc(var(--p) * 1%), rgba(232, 226, 204, .2) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
+.wc-vid-ic::after { content: ""; position: absolute; left: 10px; top: 8px; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent #f0c870; }
+.wc-vid.is-all .wc-vid-ic::before { background: #f0c870; -webkit-mask: none; mask: none; }
+.wc-vid.is-all .wc-vid-ic::after { border-left-color: #06140d; }
+.wc-vid.is-none .wc-vid-ic::after { border-left-color: rgba(232, 226, 204, .3); }
+.wc-vid.is-none .wc-fv { color: #8f9e92; }
+.wc-band:focus-visible, .wc-champ:focus-visible { outline: 2px solid #fef0c8; outline-offset: -2px; }
+
+@media (max-width: 900px) {
+  .wc-band { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px 0; }
+  .wc-yr { font-size: 56px; }
+}
+@media (max-width: 600px) {
+  .wc-wrap { padding: 0 16px; }
+  .wc-facts { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; }
+  .wc-fact-vid { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wc-band, .wc-champ { transition: none; }
+}

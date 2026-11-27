@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./world_cups.css";
 
 /* ─── Mobile podium fit ──────────────────────────────────────────────────
    The silver/gold/bronze podiums (golden-boot, all-time scorers) and the
