@@ -13,10 +13,11 @@ RSpec.describe Tournaments::RankAwardsService do
     service = described_class.new(tournament:, goals: { mbappe => 8, messi => 7, alvarez => 4, giroud => 4 })
 
     expect(service.call).to be(true)
-    expect(service.boot.steps.map { [it.players.map(&:name), it.caption, it.tag] }).to eq(
-      [[["Kylian Mbappé"], "8 goals", "Golden Boot"], [["Lionel Messi"], "7 goals", nil],
-       [["Julián Álvarez", "Olivier Giroud"], "4 goals each", nil]]
+    expect(service.boot.steps.map { [it.players.map(&:name), it.number, it.caption, it.tags.values] }).to eq(
+      [[["Kylian Mbappé"], 8, "goals", ["Golden Boot"]], [["Lionel Messi"], 7, "goals", []],
+       [["Julián Álvarez", "Olivier Giroud"], 4, "goals each", ["Bronze Boot"]]]
     )
+    expect(service.boot.subtitle).to eq("Golden and Bronze Boot")
     expect(service.boot.foot).to eq("Julián Álvarez and Olivier Giroud scored four each, so they share third.")
     expect(service.dek).to eq("Kylian Mbappé was the top scorer with eight goals, one more than Messi.")
   end
@@ -28,7 +29,7 @@ RSpec.describe Tournaments::RankAwardsService do
     service = described_class.new(tournament:, goals: {})
 
     expect(service.call).to be(true)
-    expect(service.ball.steps.map { [it.place, it.caption, it.players.first] }).to eq([[1, "Golden Ball", messi], [2, "Silver Ball", mbappe]])
+    expect(service.ball.steps.map { [it.place, it.number, it.caption, it.players.first] }).to eq([[1, nil, "Golden Ball", messi], [2, nil, "Silver Ball", mbappe]])
     expect(service.singles.map { [it.award, it.player] }).to eq([["Golden Glove", keeper.player]])
     expect(service.boot).to be_nil
   end

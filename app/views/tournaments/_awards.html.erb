@@ -19,15 +19,16 @@
                     <%= sprite_face(sheet, player, "wc-pd-face") %>
                     <span class="wc-display wc-pd-name"><%= player.name %></span>
                     <span class="wc-pd-team"><%= player.nationality_team&.flag_emoji %> <%= player.nationality_team&.name %></span>
+                    <% if (tag = step.tags[player.id]) %><span class="wc-pd-tag"><%= tag %></span><% end %>
                   <% end %>
                 <% end %>
               </div>
               <% if step.players.size > shown.size %><p class="wc-pd-more">and <%= step.players.size - shown.size %> more</p><% end %>
-              <div class="wc-pd-step">
-                <span class="wc-sr"><%= %w[First Second Third][step.place - 1] %>: <%= step.caption %><%= ", #{step.tag}" if step.tag %></span>
-                <span class="wc-display wc-pd-rank" aria-hidden="true"><%= step.place %></span>
+              <%# A step carries what earned it: the goals, or the award's name. No 1, 2, 3. %>
+              <div class="wc-pd-step<%= ' is-plain' unless step.number %>">
+                <span class="wc-sr"><%= %w[First Second Third][step.place - 1] %>: <%= [step.number, step.caption].compact.join(" ") %></span>
+                <% if step.number %><span class="wc-display wc-pd-rank" aria-hidden="true"><%= step.number %></span><% end %>
                 <span class="wc-pd-cap" aria-hidden="true"><%= step.caption %></span>
-                <% if step.tag %><span class="wc-pd-capsub" aria-hidden="true"><%= step.tag %></span><% end %>
               </div>
             </div>
           <% end %>

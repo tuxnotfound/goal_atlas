@@ -9,7 +9,7 @@ RSpec.describe Tournaments::BuildPageService do
     expect(service.hero).to have_attributes(teams: 6, matches: 10, goals: 4, scorers: 2,
                                             dek: "Drew 3–3 with France in the final and won 4–2 on penalties. Their first title.")
     expect(service.road.stages.map(&:label)).to eq(["Groups", "Semi-finals", "Final"])
-    expect(service.awards.boot.steps.first).to have_attributes(caption: "3 goals")
+    expect(service.awards.boot.steps.first).to have_attributes(number: 3, caption: "goals")
     expect(service.highlights.map(&:title)).to include("A hat-trick in the final", "The fastest goal", "The biggest win")
   end
 

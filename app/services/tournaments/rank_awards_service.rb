@@ -1,10 +1,12 @@
 module Tournaments
   # The awards of a World Cup: a podium of the best players (Golden, Silver and Bronze Ball), a
   # podium of the top scorers, and the awards with one winner each (Golden Glove, Best Young
-  # Player). The scorers' podium ranks by goals, so players level on goals share a step, and a
-  # step names its Boot only when one player stands on it alone.
+  # Player). The scorers' podium ranks by goals, so players level on goals share a step. A step
+  # carries what earned it, the goals or the award's name, and every Boot the archive holds is
+  # named under the player who won it.
   class RankAwardsService < ApplicationService
-    Step = Data.define(:place, :players, :caption, :tag)
+    # number: the goals, nil on the Ball podium. tags: { player_id => "Bronze Boot" }.
+    Step = Data.define(:place, :players, :number, :caption, :tags)
     Podium = Data.define(:title, :subtitle, :steps, :foot)
     Single = Data.define(:award, :player)
     BALLS = %w[golden_ball silver_ball bronze_ball].freeze
@@ -32,7 +34,7 @@ module Tournaments
     def ball_podium
       steps = BALLS.each_with_index.filter_map do |type, index|
         won = award(type)
-        Step.new(place: index + 1, players: [won.player], caption: type.titleize, tag: nil) if won
+        Step.new(place: index + 1, players: [won.player], number: nil, caption: type.titleize, tags: {}) if won
       end
       return if steps.empty?
 
@@ -53,16 +55,19 @@ module Tournaments
       return if totals.empty?
 
       steps = totals.each_with_index.map { |count, index| boot_step(index + 1, count) }
-      tags = steps.filter_map(&:tag)
-      subtitle = tags.any? ? "#{tags.map { it.delete_suffix(' Boot') }.to_sentence(last_word_connector: " and ")} Boot" : "By goals scored"
+      won = BOOTS.map(&:titleize).select { |boot| steps.any? { it.tags.value?(boot) } }.map { it.delete_suffix(" Boot") }
+      subtitle = won.any? ? "#{won.to_sentence(last_word_connector: ' and ')} Boot" : "By goals scored"
       Podium.new(title: "Top scorer", subtitle:, steps:, foot: shared_note(steps))
     end
 
     def boot_step(place, count)
-      boot = award(BOOTS[place - 1])&.player
-      players = goals.select { |_, goals| goals == count }.keys.sort_by { [it == boot ? 0 : 1, it.name] }
-      tag = BOOTS[place - 1].titleize if players.one? && players.first == boot
-      Step.new(place:, players:, caption: "#{count} #{'goal'.pluralize(count)}#{' each' if players.many?}", tag:)
+      players = goals.select { |_, scored| scored == count }.keys.sort_by { [boot_tags.key?(it.id) ? 0 : 1, it.name] }
+      Step.new(place:, players:, number: count, caption: "#{'goal'.pluralize(count)}#{' each' if players.many?}",
+               tags: boot_tags.slice(*players.map(&:id)))
+    end
+
+    def boot_tags
+      @boot_tags ||= BOOTS.filter_map { |type| (won = award(type)) && [won.player_id, type.titleize] }.to_h
     end
 
     def shared_note(steps)

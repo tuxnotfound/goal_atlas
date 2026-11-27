@@ -342,7 +342,7 @@
 .wc-aw-grid.is-single .wc-aw-block { grid-column: 1 / -1; }
 .wc-aw-h { margin: 0; text-align: center; font-size: 30px; font-weight: 800; line-height: 1.05; color: #f5efdc; }
 .wc-aw-sub { margin: 8px 0 0; text-align: center; font-size: 11.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: #c89942; }
-.wc-podium { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr); align-items: end; margin: 28px 20px 0; }
+.wc-podium { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr); align-items: end; margin: auto 20px 0; padding-top: 28px; }
 .wc-pd { grid-row: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .wc-pd-1 { grid-column: 2; --fw: 150px; --nf: 22px; --sh: 150px; --rf: 70px; }
 .wc-pd-2 { grid-column: 1; --fw: 118px; --nf: 18px; --sh: 112px; --rf: 54px; }
@@ -362,7 +362,10 @@
 .wc-pd-3 .wc-pd-step { background: linear-gradient(180deg, #e0ab7c 0%, #a86d3f 100%); }
 .wc-pd-rank { font-size: var(--rf); font-weight: 800; line-height: .85; font-variant-numeric: lining-nums; }
 .wc-pd-cap { font-size: 14px; font-weight: 700; line-height: 1.2; }
-.wc-pd-capsub { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .72; }
+.wc-pd-tag { margin-top: 2px; font-size: 10.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #c89942; }
+.wc-pd.is-shared .wc-pd-tag { font-size: 9.5px; letter-spacing: .08em; white-space: nowrap; }
+.wc-pd-step.is-plain { justify-content: center; padding-top: 0; }
+.wc-pd-step.is-plain .wc-pd-cap { font-family: Fraunces, ui-serif, Georgia, serif; font-size: calc(var(--nf) - 1px); font-weight: 800; line-height: 1.05; }
 .wc-aw-foot { margin: 0; min-height: 20px; padding: 14px 20px 16px; border-top: 2px solid rgba(240, 200, 112, .35); text-align: center; font-size: 13.5px; line-height: 1.45; color: #c9c3ad; }
 .wc-aw-card { display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: center; gap: 26px; padding: 22px 26px; border-radius: 16px; background: radial-gradient(70% 90% at 0% 0%, rgba(240, 200, 112, .14), rgba(240, 200, 112, 0) 65%), #0a1f15; border: 1px solid rgba(240, 200, 112, .16); color: #e8e2cc !important; transition: border-color .2s ease, transform .2s ease; }
 .wc-aw-card:hover { border-color: #f0c870; transform: translateY(-2px); }
