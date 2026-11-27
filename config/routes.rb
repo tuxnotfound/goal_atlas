@@ -65,10 +65,10 @@ Rails.application.routes.draw do
   get "portraits/:filename", to: "portraits#show", as: :portrait,
       constraints: { filename: /[a-z0-9][a-z0-9\-_]*\.png/ }
 
-  # The landing page's sprite of faces, from storage/wall. WallSpritesController#show
-  # only serves a name that matches a sprite on disk.
+  # The sprites of faces, from storage/wall: the landing page's and each World Cup page's.
+  # WallSpritesController#show only serves a name that matches a sprite on disk.
   get "wall/:filename", to: "wall_sprites#show", as: :wall_sprite,
-      constraints: { filename: /wall-[a-f0-9]+\.webp/ }
+      constraints: { filename: /(?:wall|edition-\d{4}|stars-\d{4})-[a-f0-9]+\.webp/ }
 
   root "home#show"
 end
