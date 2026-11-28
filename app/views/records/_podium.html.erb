@@ -1,15 +1,16 @@
 <%# A podium: a step a number, the highest in the middle, and on each step whoever holds it.
     Locals: steps ([Records::BuildPageService::Tier], the most first), unit ("goals"), players (true for
     faces, false for flags), notes (optional: a player's id to the line under the name, in place of
-    the nation). %>
+    the nation), lit (optional: the id of the player the page is about, ringed in gold). %>
 <% notes = local_assigns[:notes] %>
+<% lit = local_assigns[:lit] %>
 <div class="wc-rp">
   <% steps.each_with_index do |tier, index| %>
     <div class="wc-rp-step wc-rp-<%= index + 1 %> <%= 'is-shared' if tier.holders.size > 1 %>">
       <div class="wc-rp-people">
         <% tier.holders.each do |holder| %>
           <% if players %>
-            <%= link_to player_path(holder), class: "wc-rp-person" do %>
+            <%= link_to player_path(holder), class: "wc-rp-person #{'is-him' if holder.id == lit}" do %>
               <%= player_face(holder, size: "l", class_name: "wc-avatar wc-rp-face") %>
               <span class="wc-display wc-rp-name"><%= holder.name %></span>
               <span class="wc-rp-sub"><%= notes ? notes[holder.id] : "#{holder.nationality_team&.flag_emoji} #{holder.nationality_team&.name}" %></span>

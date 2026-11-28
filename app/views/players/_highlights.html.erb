@@ -1,0 +1,19 @@
+<%# Highlights: the goals worth starting with, picked by rule from his record. Locals: player, page,
+    highlights. %>
+<section id="highlights" class="wc-wrap wc-sec">
+  <p class="wc-kicker">Where to start</p>
+  <h2 class="wc-display wc-h2">Highlights</h2>
+  <div class="wc-pp-cards">
+    <% highlights.each do |highlight| %>
+      <% kicker, title, detail, url = highlight_said(highlight, page) %>
+      <%= link_to url, class: "wc-pp-hl" do %>
+        <%= player_face(player, class_name: "wc-avatar wc-pp-hl-face") %>
+        <span class="wc-pp-hl-body">
+          <span class="wc-pp-hl-kicker"><%= kicker %></span>
+          <span class="wc-display wc-pp-hl-title"><%= title %></span>
+          <span class="wc-pp-hl-detail"><%= detail %></span>
+        </span>
+      <% end %>
+    <% end %>
+  </div>
+</section>

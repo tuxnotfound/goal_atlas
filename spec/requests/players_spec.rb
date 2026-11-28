@@ -31,12 +31,17 @@ RSpec.describe "Players", type: :request do
              score_after_goal_home: 1, score_after_goal_away: 0)
 
       get player_path(messi)
-      expect(response.body).to include("Goals scored by Lionel Messi")
+      expect(response.body).to include("1 goal at the 2022 World Cup")
+      expect(response.body).to include(goal_path(Goal.last))
+      expect(response.body).to include("Final · Penalty · Made it 1–0")
     end
 
-    it "shows an empty state when the player has no goals" do
+    it "shows a player without a World Cup goal by how far his team went" do
+      create(:tournament_participation, player: messi, tournament: create(:tournament, year: 2018))
+
       get player_path(messi)
-      expect(response.body).to include("No goals in our dataset yet")
+      expect(response.body).to include("How far Argentina went with him in the squad.")
+      expect(response.body).not_to include('id="highlights"')
     end
 
     it "counts every World Cup the player took part in, not only scoring ones" do
@@ -44,11 +49,8 @@ RSpec.describe "Players", type: :request do
       create(:tournament_participation, player: messi, tournament: create(:tournament, year: 2022))
 
       get player_path(messi)
-      expect(response.body).to include("Tournaments")
-      expect(response.body).to include("World Cup history")
-      # Both participated years are listed even though Messi has no goals here.
-      expect(response.body).to include("2018")
-      expect(response.body).to include("2022")
+      expect(response.body).to include("At two World Cups: 2018 and 2022.")
+      expect(response.body).to include("World Cup 2018 →").and include("World Cup 2022 →")
     end
 
     it "404s for unknown slug" do
