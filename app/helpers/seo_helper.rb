@@ -1,7 +1,7 @@
 module SeoHelper
   SITE_NAME = "The Goal Atlas".freeze
   DEFAULT_DESCRIPTION =
-    "An interactive archive of every FIFA World Cup match, goal, and player. " \
+    "An interactive archive of every FIFA World Cup match and goal, and the players who scored them. " \
     "Highlights linked from official sources, with timelines, awards, and search.".freeze
   DEFAULT_OG_IMAGE = "/icon.png".freeze
 
