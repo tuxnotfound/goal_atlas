@@ -1,5 +1,5 @@
 class RecordsController < ApplicationController
   def index
-    @records = AllTimeRecords.new
+    @page = Records::BuildPageService.new.tap(&:call)
   end
 end

@@ -3,12 +3,17 @@ require 'rails_helper'
 RSpec.describe "Records", type: :request do
   describe "GET /records" do
     it "renders the all-time records page with each leaderboard heading" do
+      tournament = create(:tournament, year: 2014)
+      match = create(:match, tournament:)
+      create(:goal, match:, player: create(:player, nationality_team: match.home_team))
+
       get records_path
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("All-Time Records")
+      expect(response.body).to include("All-Time World Cup Records")
       expect(response.body).to include("Most goals")
-      expect(response.body).to include("Most tournaments won")
+      expect(response.body).to include("Most World Cups won")
       expect(response.body).to include("Most hat-tricks")
+      expect(response.body).to include("Most matches played")
     end
 
     it "lists the all-time top scorer" do

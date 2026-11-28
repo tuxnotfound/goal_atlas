@@ -1,0 +1,24 @@
+<%# Ranked rows: who, a thin bar as long as the number is to the leader's, the number.
+    Locals: entries ([AllTimeRecords::Entry]), top (the leader's number), players (faces or flags),
+    lead (true when the first row is the leader). %>
+<% lead = local_assigns.fetch(:lead, false) %>
+<ol class="wc-rec-bars">
+  <% entries.each_with_index do |entry, index| %>
+    <% holder = entry.entity %>
+    <li class="wc-rec-bar <%= 'is-lead' if lead && index.zero? %>">
+      <%= link_to(players ? player_path(holder) : team_path(holder), class: "wc-rec-bar-who") do %>
+        <% if players %>
+          <%= player_face(holder) %>
+        <% else %>
+          <span class="wc-rec-bar-flag" aria-hidden="true"><%= holder.flag_emoji %></span>
+        <% end %>
+        <span class="wc-rec-bar-text">
+          <span class="wc-rec-bar-name"><%= holder.name %></span>
+          <% if players %><span class="wc-rec-bar-sub"><%= holder.nationality_team&.flag_emoji %> <%= holder.nationality_team&.name %></span><% end %>
+        </span>
+      <% end %>
+      <span class="wc-rec-bar-line" aria-hidden="true"><i style="<%= record_bar_style(entry.count, top) %>"></i></span>
+      <b class="wc-display wc-rec-bar-n"><%= entry.count %></b>
+    </li>
+  <% end %>
+</ol>

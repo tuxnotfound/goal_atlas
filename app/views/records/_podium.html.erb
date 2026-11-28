@@ -1,0 +1,29 @@
+<%# A podium: a step a number, the highest in the middle, and on each step whoever holds it.
+    Locals: steps ([Records::BuildPageService::Tier], the most first), unit ("goals"), players (true for
+    faces, false for flags). %>
+<div class="wc-rp">
+  <% steps.each_with_index do |tier, index| %>
+    <div class="wc-rp-step wc-rp-<%= index + 1 %> <%= 'is-shared' if tier.holders.size > 1 %>">
+      <div class="wc-rp-people">
+        <% tier.holders.each do |holder| %>
+          <% if players %>
+            <%= link_to player_path(holder), class: "wc-rp-person" do %>
+              <%= player_face(holder, size: "l", class_name: "wc-avatar wc-rp-face") %>
+              <span class="wc-display wc-rp-name"><%= holder.name %></span>
+              <span class="wc-rp-sub"><%= holder.nationality_team&.flag_emoji %> <%= holder.nationality_team&.name %></span>
+            <% end %>
+          <% else %>
+            <%= link_to team_path(holder), class: "wc-rp-person" do %>
+              <span class="wc-rp-flag" aria-hidden="true"><%= holder.flag_emoji %></span>
+              <span class="wc-display wc-rp-name"><%= holder.name %></span>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="wc-rp-block">
+        <span class="wc-display wc-rp-count"><%= tier.count %></span>
+        <span class="wc-rp-unit"><%= tier.count == 1 ? unit.delete_suffix("s") : unit %></span>
+      </div>
+    </div>
+  <% end %>
+</div>
