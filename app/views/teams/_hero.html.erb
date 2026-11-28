@@ -1,0 +1,53 @@
+<%# The banner: the team's scorers on a wall, the leading ones where the light falls, the trophy
+    for a team that won it, the name, the titles and the numbers. Locals: team, page. %>
+<% people = page.people %>
+<% wall = people.wall %>
+<%# The wall is 8 across and 3 down. The words cover its left and the trophy stands on columns 6 and
+    7, so the leading scorers take the cells that stay in the light: left of the trophy, then right
+    of it, then outwards. Cells left over stay dark. %>
+<% seats = [[4, 0], [4, 1], [4, 2], [7, 0], [7, 1], [7, 2], [5, 0], [6, 0], [3, 0], [3, 1], [3, 2], [5, 2], [6, 2], [5, 1], [6, 1], [2, 0], [2, 1], [2, 2], [1, 0], [1, 1], [1, 2], [0, 0], [0, 1], [0, 2]] %>
+<% cells = Array.new(24) %>
+<% wall.each_with_index { |scorer, index| column, row = seats[index]; cells[(row * 8) + column] = scorer } %>
+<% records = page.cups.map(&:record) %>
+<section class="wc-hero wc-tp-hero">
+  <% if wall.any? %>
+    <div class="wc-tp-wall">
+      <% cells.each do |scorer| %>
+        <% if scorer %>
+          <%= link_to player_path(scorer.player), class: "wc-tp-wface", tabindex: -1, title: "#{scorer.player.name}, #{pluralize(scorer.goals, 'goal')}", aria: { label: scorer.player.name } do %><%= player_face(scorer.player, class_name: "wc-tp-wimg") %><% end %>
+        <% else %>
+          <span class="wc-tp-wgap" aria-hidden="true"></span>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="wc-shade" aria-hidden="true"></div>
+  <% if page.titles.any? %>
+    <div class="wc-trophy" aria-hidden="true">
+      <span class="wc-trophy-pool"></span>
+      <span class="wc-trophy-glow"></span>
+      <%= image_tag "/hero_trophy.png", alt: "", class: "wc-trophy-img" %>
+    </div>
+  <% end %>
+  <div class="wc-wrap wc-hero-text">
+    <p class="wc-kicker"><%= team_kicker(team, page) %></p>
+    <h1 class="wc-display wc-hero-title wc-tp-title"><span class="wc-hero-flag"><%= team.flag_emoji %></span><span><%= team.name %></span></h1>
+    <% if page.titles.any? %>
+      <div class="wc-tp-titles" role="group" aria-label="World Cups won">
+        <% page.titles.each do |cup| %>
+          <%= link_to tournament_path(cup.record.tournament), class: "wc-display wc-tp-star", aria: { label: "Champions in #{cup.record.tournament.year}" } do %><span class="wc-tp-star-ic" aria-hidden="true">★</span><%= cup.record.tournament.year %><% end %>
+        <% end %>
+      </div>
+    <% end %>
+    <% dek = team_dek(page) %>
+    <% if dek.present? %><p class="wc-hero-dek"><%= dek %></p><% end %>
+    <dl class="wc-numbers">
+      <% [[records.size, "World Cups"], [page.all_matches.size, "matches"], [page.wins, "wins"], [people.goals + people.own_goals, "goals"]].each do |value, label| %>
+        <div><dt><%= label %></dt><dd class="wc-display"><%= number_with_delimiter(value) %></dd></div>
+      <% end %>
+    </dl>
+    <% if wall.any? %>
+      <p class="wc-hero-note">Behind: <%= wall.size == people.scorers.size ? "all #{wall.size}" : "#{wall.size} of the #{people.scorers.size}" %> players who have scored for <%= team.name %>. Point at one for the name.</p>
+    <% end %>
+  </div>
+</section>

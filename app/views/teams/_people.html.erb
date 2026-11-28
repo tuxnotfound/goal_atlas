@@ -1,0 +1,51 @@
+<%# Scorers and awards: the podium of the leading scorers beside every award the team's players
+    won, then the scorers who follow. Locals: team, page. %>
+<% people = page.people %>
+<section id="people" class="wc-wrap wc-sec">
+  <p class="wc-kicker"><%= people.goals.zero? ? "No goals" : "#{pluralize(number_with_delimiter(people.goals), 'goal')} by #{pluralize(people.scorers.size, 'player')}" %><%= " · #{pluralize(people.own_goals, 'own goal')}" if people.own_goals.positive? %></p>
+  <h2 class="wc-display wc-h2">Scorers and awards</h2>
+  <p class="wc-dek"><%= people_dek(team, people) %></p>
+  <div class="wc-tp-aw <%= 'is-one' if people.podium.empty? || people.awards.empty? %>">
+    <% if people.podium.any? %>
+      <div class="wc-tp-block">
+        <h3 class="wc-display wc-tp-block-h">Top scorers</h3>
+        <p class="wc-tp-block-sub">All World Cups</p>
+        <div class="wc-tp-podium">
+          <%= render "records/podium", steps: people.podium, unit: "goals", players: true,
+                                       notes: people.scorers.to_h { [it.player.id, years_span(it.years)] } %>
+        </div>
+        <% foot = podium_foot(people.podium) %>
+        <% if foot.present? %><p class="wc-tp-block-foot"><%= foot %></p><% end %>
+      </div>
+    <% end %>
+    <% if people.awards.any? %>
+      <div class="wc-tp-block">
+        <h3 class="wc-display wc-tp-block-h">Awards</h3>
+        <p class="wc-tp-block-sub">Won by <%= team.name %>’s players<%= ", since #{people.awards_since}" if people.awards_since %></p>
+        <div class="wc-tp-cab">
+          <% people.awards.each do |shelf| %>
+            <div class="wc-tp-cab-row">
+              <span class="wc-display wc-tp-cab-award"><%= shelf.award %></span>
+              <span class="wc-tp-cab-wins">
+                <% shelf.winners.each do |winner| %>
+                  <%= link_to player_path(winner.player), class: "wc-tp-cab-win" do %>
+                    <%= player_face(winner.player, class_name: "wc-avatar wc-tp-av") %>
+                    <span><b><%= winner.player.name %></b><%= winner.years.join(", ") %></span>
+                  <% end %>
+                <% end %>
+              </span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  <% if people.rest.any? %>
+    <p class="wc-tp-then"><span>Then:</span>
+      <% people.rest.first(9).each do |scorer| %>
+        <%= link_to player_path(scorer.player), class: "wc-tp-chip" do %><%= scorer.player.name %> <b><%= scorer.goals %></b><% end %>
+      <% end %>
+      <a class="wc-tp-chip is-all" href="#lists">All <%= number_with_delimiter(people.goals + people.own_goals) %> goals ↓</a>
+    </p>
+  <% end %>
+</section>

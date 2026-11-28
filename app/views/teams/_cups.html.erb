@@ -1,0 +1,88 @@
+<%# Every World Cup: a column each, as tall as the team went, and the one picked below it with its
+    matches. Picking a column reloads only this frame. Locals: team, page. %>
+<% picked = page.picked %>
+<% record = picked.record %>
+<% family = [record.team.id] %><%# the name it played this World Cup under, so West Germany meets East Germany %>
+<% played = page.played_years %>
+<% at = played.index(record.tournament.year) %>
+<% frame = { turbo_frame: "team_cups", turbo_action: "advance" } %>
+<section id="cups" class="wc-wrap wc-sec">
+  <p class="wc-kicker"><%= ladder_kicker(page) %></p>
+  <h2 class="wc-display wc-h2">Every World Cup</h2>
+  <p class="wc-dek">Each column is a World Cup, as tall as <%= team.name %> went. Pick one to see how it went.</p>
+  <%= turbo_frame_tag "team_cups" do %>
+    <div class="wc-tp-ladder" style="--rungs: <%= page.rungs.size %>; --cols: <%= page.tournaments.size %>">
+      <div class="wc-tp-ladder-y" aria-hidden="true">
+        <% page.rungs.reverse_each do |rung| %><span><%= rung_label(rung) %></span><% end %>
+      </div>
+      <div class="wc-tp-cols" role="group" aria-label="<%= team.name %> at every World Cup" data-controller="scroll-picked">
+        <% page.tournaments.each do |tournament| %>
+          <% cup = page.cups.find { it.record.tournament == tournament } %>
+          <% if cup %>
+            <%= link_to team_path(team, request.query_parameters.merge(cup: tournament.year)), class: "wc-tp-col #{'is-on' if cup == picked}",
+                        title: "#{tournament.year}, #{tournament.host_countries.join(', ')}: #{cup_finish(cup)}", aria: { label: cup_said(cup), current: (cup == picked) }, data: frame do %>
+              <span class="wc-tp-cells"><% ladder_cells(cup, page.rungs).each do |classes, mark| %><span class="<%= classes %>"><%= mark %></span><% end %></span>
+              <span class="wc-tp-year"><%= tournament.year %></span>
+            <% end %>
+          <% else %>
+            <span class="wc-tp-col is-out" title="<%= tournament.year %>: did not play">
+              <span class="wc-tp-cells"><span class="wc-tp-none" aria-hidden="true">–</span></span>
+              <span class="wc-tp-year"><%= tournament.year %><span class="wc-sr">: did not play</span></span>
+            </span>
+          <% end %>
+        <% end %>
+      </div>
+      <p class="wc-tp-key" aria-hidden="true">
+        <% if page.titles.any? %><span class="wc-tp-key-i"><span class="wc-tp-sw is-won"></span>Won it</span><% end %>
+        <span class="wc-tp-key-i"><span class="wc-tp-sw is-top"></span>Where it ended</span>
+        <span class="wc-tp-key-i"><span class="wc-tp-sw is-out"></span>Did not play</span>
+      </p>
+    </div>
+
+    <div class="wc-tp-cup">
+      <div class="wc-tp-cup-side">
+        <p class="wc-tp-cup-where"><%= record.tournament.host_countries.join(", ") %></p>
+        <p class="wc-display wc-tp-cup-year"><%= record.tournament.year %></p>
+        <p class="wc-display wc-tp-cup-finish"><% if picked.rung == "champions" %><span class="wc-tp-cup-star" aria-hidden="true">★</span><% end %><span><%= cup_finish(picked) %></span></p>
+        <dl class="wc-tp-rec">
+          <% [["Played", record.matches_played], ["Won", record.wins], ["Drawn", record.draws], ["Lost", record.losses], ["Scored", record.goals_for], ["Conceded", record.goals_against]].each do |label, value| %>
+            <div><dt><%= label %></dt><dd class="wc-display"><%= value %></dd></div>
+          <% end %>
+        </dl>
+        <% if page.picked_top %>
+          <% players, goals = page.picked_top %>
+          <%= link_to player_path(players.first), class: "wc-tp-cup-top" do %>
+            <%= player_face(players.first, class_name: "wc-avatar wc-tp-av") %>
+            <span><b><%= players.map(&:name).to_sentence(last_word_connector: " and ") %></b><%= cup_top_said(players, goals) %></span>
+          <% end %>
+        <% else %>
+          <p class="wc-tp-cup-awards">No goals at this World Cup.</p>
+        <% end %>
+        <% picked.also.each do |other| %>
+          <p class="wc-tp-cup-awards"><%= other.team.name %> played this World Cup too: <%= other.finish_label.sub("Second group stage", "second round").downcase %>, <%= pluralize(other.matches_played, "match", plural: "matches") %>.</p>
+        <% end %>
+        <% if page.picked_awards.any? %>
+          <p class="wc-tp-cup-awards"><%= page.picked_awards.map { "#{it.display_name}: #{it.player.name}" }.join(" · ") %></p>
+        <% end %>
+        <div class="wc-tp-cup-foot">
+          <% if at.positive? %><%= link_to "← #{played[at - 1]}", team_path(team, request.query_parameters.merge(cup: played[at - 1])), class: "wc-tp-step", data: frame %><% else %><span></span><% end %>
+          <%= link_to "World Cup #{record.tournament.year} →", tournament_path(record.tournament), class: "wc-pill", data: { turbo_frame: "_top" } %>
+          <% if played[at + 1] %><%= link_to "#{played[at + 1]} →", team_path(team, request.query_parameters.merge(cup: played[at + 1])), class: "wc-tp-step", data: frame %><% else %><span></span><% end %>
+        </div>
+      </div>
+      <% rows = page.picked_matches %>
+      <div class="wc-tp-rows <%= rows.size <= 3 ? "is-#{rows.size}" : ('is-some' if rows.size <= 5) %>" role="list" aria-label="<%= team.name %>’s matches in <%= record.tournament.year %>">
+        <% rows.each do |match| %>
+          <% score, words, result, said = cup_row(match, family) %>
+          <% opponent = opponent_of(match, family) %>
+          <%= link_to match_path(match), class: "wc-tp-row", role: "listitem", aria: { label: said }, data: { turbo_frame: "_top" } do %>
+            <span class="wc-tp-r-stage"><%= match.stage_name %></span>
+            <span class="wc-tp-r-opp"><span><%= opponent.flag_emoji %></span><span><%= opponent.name %></span></span>
+            <span class="wc-display wc-tp-r-score"><%= score %></span>
+            <span class="wc-res <%= result %>"><%= words %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</section>

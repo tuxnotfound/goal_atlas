@@ -104,6 +104,17 @@ RSpec.describe TeamTournamentRecord, type: :service do
       expect(records.map { |r| r.tournament.year }).to eq([2018, 2022])
     end
 
+    it "keeps two names of one nation at the same tournament apart, the one with more matches first" do
+      germany = create(:team, name: "Germany")
+      west = create(:team, name: "West Germany", successor_team: germany)
+      east = create(:team, name: "East Germany", successor_team: germany)
+      create(:match, tournament: tournament, home_team: west, away_team: opponent, home_score: 1, away_score: 0, winner_team: west, date: Date.new(2022, 11, 22))
+      create(:match, tournament: tournament, home_team: east, away_team: west, home_score: 1, away_score: 0, winner_team: east, date: Date.new(2022, 11, 26))
+
+      records = described_class.for_team(germany)
+      expect(records.map { [it.team, it.matches_played, it.wins, it.goals_for] }).to eq([[west, 2, 1, 1], [east, 1, 1, 1]])
+    end
+
     it "returns an empty array when the team has played no matches" do
       expect(described_class.for_team(team)).to be_empty
     end

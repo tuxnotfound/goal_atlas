@@ -1,0 +1,26 @@
+<%# Old rivals: the opponents met most often, each with the record against them and the last
+    meeting. Locals: team, page. %>
+<% rivals = page.rivals %>
+<section id="rivals" class="wc-wrap wc-sec">
+  <p class="wc-kicker"><%= rivals.size == 1 ? "The opponent met most often" : "The #{number_word(rivals.size)} opponents met most often" %></p>
+  <h2 class="wc-display wc-h2">Old rivals</h2>
+  <p class="wc-dek"><%= rivals_dek(team, rivals) %></p>
+  <div class="wc-tp-rivals" style="--n: <%= rivals.size %>">
+    <% rivals.each do |rival| %>
+      <% head, line = rival_last(team, rival) %>
+      <%= link_to match_path(rival.matches.last), class: "wc-tp-rival" do %>
+        <span class="wc-tp-rival-flag" aria-hidden="true"><%= rival.team.flag_emoji %></span>
+        <span class="wc-display wc-tp-rival-name"><%= rival.team.name %></span>
+        <span class="wc-tp-rival-n"><%= rival_played(rival) %></span>
+        <span class="wc-tp-wdl" aria-hidden="true">
+          <% [["is-w", rival.won], ["is-d", rival.drawn], ["is-l", rival.lost]].each do |cls, count| %>
+            <% if count.positive? %><span class="<%= cls %>" style="flex: <%= count %> 0 0"></span><% end %>
+          <% end %>
+        </span>
+        <span class="wc-tp-rival-rec"><%= rival.won %> won · <%= rival.drawn %> drawn · <%= rival.lost %> lost</span>
+        <span class="wc-tp-rival-years"><%= rival.matches.map { it.tournament.year }.join(", ") %><% if rival.names.any? %><span class="wc-tp-rival-note">With <%= rival.names.to_sentence(last_word_connector: " and ") %>.</span><% end %></span>
+        <span class="wc-tp-rival-last"><b><%= head %></b><%= line %></span>
+      <% end %>
+    <% end %>
+  </div>
+</section>

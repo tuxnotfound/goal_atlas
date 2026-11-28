@@ -20,8 +20,11 @@ class TeamTournamentRecord
 
   # Returns an Array<TeamTournamentRecord> for every tournament the team —
   # or any of its predecessor teams (West Germany under Germany, etc.) —
-  # appeared in. Each row's `team` is the era-appropriate family member so
-  # finish_label and per-match score arithmetic stay accurate.
+  # appeared in. Each row's `team` is the era-appropriate family member and
+  # holds only that member's matches, so finish_label and per-match score
+  # arithmetic stay accurate. When two members played the same tournament
+  # (West and East Germany in 1974), each gets a row, the one with more
+  # matches first.
   def self.for_team(team)
     family_ids = team.family_ids
     family_by_id = Team.where(id: family_ids).index_by(&:id)
@@ -32,15 +35,13 @@ class TeamTournamentRecord
                    .ordered_by_date
                    .to_a
 
-    by_tournament = matches.group_by(&:tournament)
-    by_tournament
-      .sort_by { |t, _| t.year }
-      .map do |tournament, ms|
-        # Identify which family member was the participant in this edition.
-        member_id = ms.flat_map { |m| [m.home_team_id, m.away_team_id] }.find { |id| family_ids.include?(id) }
-        era_team = family_by_id[member_id] || team
-        new(era_team, tournament, matches: ms)
+    matches.group_by(&:tournament).sort_by { |t, _| t.year }.flat_map do |tournament, ms|
+      members = ms.flat_map { |m| [m.home_team_id, m.away_team_id] }.select { family_ids.include?(it) }.tally
+      members.sort_by { |_, count| -count }.map do |member_id, _|
+        own = ms.select { |m| [m.home_team_id, m.away_team_id].include?(member_id) }
+        new(family_by_id[member_id] || team, tournament, matches: own)
       end
+    end
   end
 
   def matches
@@ -71,7 +72,8 @@ class TeamTournamentRecord
     return "Fourth place" if tournament.fourth_place_team_id == team.id
 
     case deepest_stage
-    when :semi_final         then "Semi-finals"
+    when :final              then "Final"
+    when :third_place_playoff, :semi_final then "Semi-finals"
     when :quarter_final      then "Quarter-finals"
     when :round_of_16        then "Round of 16"
     when :round_of_32        then "Round of 32"

@@ -1,0 +1,166 @@
+/* ─── The page of one nation ───────────────────────────────────────────────
+   The banner is the World Cup page's: a wall of the team's scorers, the
+   trophy for a team that won it. Then a ladder of every World Cup with the
+   one picked below it, scorers and awards, old rivals, and the lists. */
+
+/* The wall: 8 across and 3 down, the leading scorers where the light falls. */
+.wc-tp-wall { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; align-content: start; }
+.wc-tp-wall > * { position: relative; display: block; aspect-ratio: 10 / 11; overflow: hidden; }
+.wc-page a.wc-tp-wface { filter: grayscale(.8) brightness(.75); transition: filter .3s ease; }
+.wc-page a.wc-tp-wface:hover { filter: none; }
+.wc-tp-wimg { position: absolute; inset: 0; color: transparent; }
+.wc-tp-wimg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wc-tp-title { margin-top: 30px; }
+.wc-tp-titles { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0; }
+.wc-page a.wc-tp-star { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 22px; border: 1px solid rgba(240, 200, 112, .45); background: rgba(6, 20, 13, .6); font-size: 20px; font-weight: 800; color: #f5efdc; font-variant-numeric: lining-nums; }
+.wc-page a.wc-tp-star:hover { border-color: #f0c870; color: #f0c870; }
+.wc-tp-star-ic { font-size: 18px; color: #f0c870; }
+
+/* The ladder: a column a World Cup, filled as far as the team went. */
+.wc-tp-ladder { --rungs: 6; --cols: 23; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 8px; margin-top: 34px; }
+.wc-tp-ladder-y { display: grid; grid-template-rows: repeat(var(--rungs), 26px); gap: 4px; }
+.wc-tp-ladder-y span { display: flex; align-items: center; font-size: 11.5px; font-weight: 600; color: #8f9e92; white-space: nowrap; }
+.wc-tp-cols { position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+.wc-tp-col { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 0 4px; color: #8f9e92; }
+.wc-page a.wc-tp-col { color: #8f9e92; }
+.wc-tp-cells { display: grid; grid-template-rows: repeat(var(--rungs), 26px); gap: 4px; width: 34px; padding: 5px; margin: -5px; border-radius: 9px; transition: box-shadow .2s ease, background .2s ease; }
+.wc-tp-cell { border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(240, 200, 112, .09); transition: background .2s ease; }
+.wc-tp-cell.is-in { background: rgba(240, 200, 112, .22); box-shadow: none; }
+.wc-tp-cell.is-top { display: flex; align-items: center; justify-content: center; background: rgba(240, 200, 112, .55); box-shadow: none; color: #06140d; font-size: 15px; line-height: 1; }
+.wc-tp-cell.is-won { background: #f0c870; }
+.wc-page a.wc-tp-col:hover .wc-tp-cell.is-in { background: rgba(240, 200, 112, .34); }
+.wc-page a.wc-tp-col:hover .wc-tp-cell.is-top { background: rgba(240, 200, 112, .75); }
+.wc-page a.wc-tp-col:hover .wc-tp-cell.is-won { background: #fef0c8; }
+.wc-tp-col.is-on .wc-tp-cells { background: rgba(240, 200, 112, .08); box-shadow: 0 0 0 2px #f0c870; }
+.wc-tp-year { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; min-height: 26px; border-radius: 13px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wc-page a.wc-tp-col:hover .wc-tp-year { color: #f0c870; }
+.wc-tp-col.is-on .wc-tp-year, .wc-page a.wc-tp-col.is-on:hover .wc-tp-year { background: #f0c870; color: #06140d; }
+.wc-tp-col.is-out .wc-tp-year { color: rgba(143, 158, 146, .55); }
+.wc-tp-none { grid-row: var(--rungs); display: flex; align-items: center; justify-content: center; border-radius: 4px; border: 1px dashed rgba(232, 226, 204, .16); font-size: 12px; color: rgba(232, 226, 204, .35); }
+.wc-tp-key { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 12px 0 0; font-size: 12.5px; color: #8f9e92; }
+.wc-tp-key-i { display: inline-flex; align-items: center; gap: 8px; }
+.wc-tp-sw { width: 16px; height: 16px; border-radius: 4px; box-sizing: border-box; }
+.wc-tp-sw.is-won { background: #f0c870; }
+.wc-tp-sw.is-top { background: rgba(240, 200, 112, .55); }
+.wc-tp-sw.is-out { border: 1px dashed rgba(232, 226, 204, .3); }
+
+/* The World Cup picked on the ladder. */
+.wc-tp-cup { display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0 44px; margin-top: 26px; padding: 30px 34px; height: 480px; box-sizing: border-box; border-radius: 16px; background: radial-gradient(70% 90% at 0% 0%, rgba(240, 200, 112, .13), rgba(240, 200, 112, 0) 65%), #0a1f15; border: 1px solid rgba(240, 200, 112, .16); }
+.wc-tp-cup-side { display: flex; flex-direction: column; min-width: 0; }
+.wc-tp-cup-where { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #c89942; }
+.wc-tp-cup-year { margin: 6px 0 0; font-size: 104px; font-weight: 800; line-height: .86; letter-spacing: -.03em; color: #f0c870; font-variant-numeric: lining-nums tabular-nums; }
+.wc-tp-cup-finish { margin: 14px 0 0; display: flex; align-items: center; gap: 10px; font-size: 30px; font-weight: 800; line-height: 1.05; color: #f5efdc; }
+.wc-tp-cup-star { font-size: 24px; color: #f0c870; }
+.wc-tp-rec { display: flex; gap: 0 16px; margin: 20px 0 0; }
+.wc-tp-rec div { display: flex; flex-direction: column-reverse; gap: 3px; }
+.wc-tp-rec dt { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #8f9e92; }
+.wc-tp-rec dd { margin: 0; font-size: 26px; font-weight: 800; line-height: 1; color: #f5efdc; font-variant-numeric: lining-nums tabular-nums; }
+.wc-page a.wc-tp-cup-top { display: flex; align-items: center; gap: 12px; margin: 22px 0 0; font-size: 14px; line-height: 1.35; color: #c9c3ad; }
+.wc-tp-cup-top b { display: block; font-weight: 600; color: #f5efdc; }
+.wc-page a.wc-tp-cup-top:hover b { color: #f0c870; }
+.wc-avatar.wc-tp-av { width: 46px; height: 46px; aspect-ratio: auto; border-radius: 50%; border: 2px solid rgba(240, 200, 112, .6); box-sizing: border-box; font-size: 14px; }
+.wc-tp-cup-awards { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: #c9c3ad; }
+.wc-tp-cup-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; }
+.wc-page a.wc-tp-step { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; font-size: 13px; font-weight: 600; color: #c89942; font-variant-numeric: tabular-nums; }
+.wc-page a.wc-tp-step:hover { color: #f0c870; }
+.wc-tp-rows { --rs: 1; display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content max-content; grid-auto-rows: minmax(0, calc(60px * var(--rs))); align-content: center; column-gap: calc(8px + 10px * var(--rs)); min-width: 0; height: 100%; }
+.wc-tp-rows.is-1 { --rs: 2.1; }
+.wc-tp-rows.is-2 { --rs: 1.8; }
+.wc-tp-rows.is-3 { --rs: 1.5; }
+.wc-tp-rows.is-some { --rs: 1.2; }
+.wc-page a.wc-tp-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: 0 12px; border-top: 1px solid rgba(240, 200, 112, .1); border-radius: 8px; font-size: calc(15px * var(--rs)); color: #e8e2cc; transition: background .2s ease; }
+.wc-page a.wc-tp-row:first-child { border-top: 0; }
+.wc-page a.wc-tp-row:hover { background: #0b2217; }
+.wc-tp-r-stage { font-size: calc(11.5px * var(--rs)); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #c89942; }
+.wc-tp-r-opp { display: flex; align-items: center; gap: 9px; min-width: 0; font-weight: 600; color: #f5efdc; }
+.wc-tp-r-opp span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-tp-r-score { text-align: right; font-size: calc(22px * var(--rs)); font-weight: 800; color: #f5efdc; font-variant-numeric: lining-nums tabular-nums; }
+.wc-tp-row .wc-res { min-height: calc(22px + 4px * var(--rs)); padding: 0 calc(10px * var(--rs)); border-radius: 20px; font-size: calc(9.5px + 2px * var(--rs)); box-sizing: border-box; }
+
+/* Scorers and awards, side by side. */
+.wc-tp-aw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 36px; }
+.wc-tp-aw.is-one { grid-template-columns: minmax(0, 1fr); }
+.wc-tp-block { display: flex; flex-direction: column; min-width: 0; padding-top: 26px; border-radius: 16px; overflow: hidden; background: radial-gradient(90% 55% at 50% 0%, rgba(240, 200, 112, .13), rgba(240, 200, 112, 0) 70%), #0a1f15; border: 1px solid rgba(240, 200, 112, .16); }
+.wc-tp-block-h { margin: 0; text-align: center; font-size: 30px; font-weight: 800; line-height: 1.05; color: #f5efdc; }
+.wc-tp-block-sub { margin: 8px 0 0; padding: 0 16px; text-align: center; font-size: 11.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: #c89942; }
+.wc-tp-podium { margin: auto 20px 0; padding-top: 28px; }
+.wc-tp-block-foot { margin: 0; padding: 14px 20px 16px; border-top: 2px solid rgba(240, 200, 112, .35); text-align: center; font-size: 13.5px; line-height: 1.45; color: #c9c3ad; }
+.wc-tp-cab { display: flex; flex: 1; flex-direction: column; margin-top: 22px; }
+.wc-tp-cab-row { flex: 1 1 0; display: grid; grid-template-columns: 178px minmax(0, 1fr); align-items: center; gap: 16px; padding: 7px 26px; border-top: 1px solid rgba(240, 200, 112, .12); }
+.wc-tp-cab-award { font-size: 20px; font-weight: 800; line-height: 1.1; color: #f5efdc; }
+.wc-tp-cab-wins { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.wc-page a.wc-tp-cab-win { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.3; color: #c9c3ad; }
+.wc-tp-cab-win b { display: block; font-weight: 600; color: #f5efdc; }
+.wc-page a.wc-tp-cab-win:hover b { color: #f0c870; }
+.wc-tp-then { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 22px 0 0; font-size: 14px; color: #c9c3ad; }
+.wc-page a.wc-tp-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid rgba(240, 200, 112, .22); font-size: 13px; font-weight: 600; color: #e8e2cc; }
+.wc-page a.wc-tp-chip:hover { border-color: #f0c870; }
+.wc-tp-chip b { font-family: Fraunces, ui-serif, Georgia, serif; font-weight: 800; color: #f0c870; }
+.wc-page a.wc-tp-chip.is-all { border-color: rgba(240, 200, 112, .5); color: #f0c870; }
+
+/* Old rivals: the opponents met most often. */
+.wc-tp-rivals { --n: 5; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+.wc-page a.wc-tp-rival { display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 18px; border-radius: 12px; background: #0b2217; border: 1px solid rgba(240, 200, 112, .12); color: #e8e2cc; transition: border-color .2s ease, transform .2s ease; }
+.wc-page a.wc-tp-rival:hover { border-color: #f0c870; transform: translateY(-2px); }
+.wc-tp-rival-flag { font-size: 34px; line-height: 1; }
+.wc-tp-rival-name { font-size: 26px; font-weight: 800; line-height: 1.05; color: #f5efdc; }
+.wc-tp-rival-n { font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #c89942; }
+.wc-tp-wdl { display: flex; gap: 2px; height: 10px; }
+.wc-tp-wdl span { min-width: 6px; border-radius: 3px; }
+.wc-tp-wdl .is-w { background: #f0c870; }
+.wc-tp-wdl .is-d { background: rgba(240, 200, 112, .4); }
+.wc-tp-wdl .is-l { background: rgba(232, 226, 204, .16); }
+.wc-tp-rival-rec { font-size: 13px; color: #c9c3ad; font-variant-numeric: tabular-nums; }
+.wc-tp-rival-years { min-height: 36px; font-size: 12px; line-height: 1.5; color: #8f9e92; font-variant-numeric: tabular-nums; }
+.wc-tp-rival-note { display: block; }
+.wc-tp-rival-last { margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(240, 200, 112, .12); font-size: 13px; line-height: 1.45; color: #c9c3ad; }
+.wc-tp-rival-last b { display: block; font-weight: 600; color: #f5efdc; }
+
+/* Goals and matches: two menus over the lists' own rows. */
+.wc-tp-lists-form { margin-top: 26px; }
+.wc-fbar.wc-tp-fbar { grid-template-columns: repeat(2, minmax(0, 260px)); }
+
+.wc-page a.wc-tp-wface:focus-visible, .wc-page a.wc-tp-star:focus-visible, .wc-page a.wc-tp-col:focus-visible, .wc-page a.wc-tp-step:focus-visible, .wc-page a.wc-tp-row:focus-visible, .wc-page a.wc-tp-cup-top:focus-visible, .wc-page a.wc-tp-cab-win:focus-visible, .wc-page a.wc-tp-chip:focus-visible, .wc-page a.wc-tp-rival:focus-visible { outline: 2px solid #fef0c8; outline-offset: 2px; }
+
+/* Narrower windows: the rivals wrap, the picked World Cup grows as tall as it needs. */
+@media (max-width: 1180px) {
+  .wc-tp-rivals { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .wc-tp-cup { grid-template-columns: 320px minmax(0, 1fr); gap: 0 28px; }
+  .wc-tp-cup-year { font-size: 84px; }
+  .wc-tp-rec { gap: 0 12px; }
+  .wc-tp-rec dd { font-size: 22px; }
+  .wc-tp-rows.is-1 { --rs: 1.5; }
+  .wc-tp-rows.is-2 { --rs: 1.4; }
+  .wc-tp-rows.is-3 { --rs: 1.3; }
+}
+@media (max-width: 960px) {
+  .wc-tp-aw { grid-template-columns: minmax(0, 1fr); }
+  .wc-tp-cup { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 24px; height: auto; }
+  .wc-tp-rows { height: auto; grid-auto-rows: minmax(52px, auto); --rs: 1 !important; }
+}
+/* Phones: the wall drops to the first rows, the ladder scrolls sideways, the cabinet stacks. */
+@media (max-width: 760px) {
+  .wc-tp-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wc-tp-wall > :nth-child(n+13) { display: none; }
+  .wc-tp-ladder { grid-template-columns: 70px minmax(0, 1fr); }
+  .wc-tp-ladder-y span { font-size: 10.5px; white-space: normal; line-height: 1.1; }
+  .wc-tp-cols { grid-template-columns: repeat(var(--cols), 40px); overflow-x: auto; padding: 6px 0 6px 6px; margin: -6px 0 -6px -6px; }
+  .wc-tp-key { grid-column: 1 / -1; }
+  .wc-tp-cup { padding: 24px 18px; }
+  .wc-tp-cup-year { font-size: 72px; }
+  .wc-tp-cup-finish { font-size: 26px; }
+  .wc-tp-rec { flex-wrap: wrap; gap: 10px 16px; }
+  .wc-tp-cup-foot { flex-wrap: wrap; }
+  .wc-tp-rows { grid-template-columns: minmax(0, 1fr) max-content max-content; }
+  .wc-page a.wc-tp-row { grid-template-columns: subgrid; padding: 8px 6px; }
+  .wc-tp-r-stage { grid-column: 1 / -1; font-size: 10.5px; }
+  .wc-tp-r-opp { grid-column: 1; }
+  .wc-tp-r-opp span:last-child { white-space: normal; line-height: 1.25; }
+  .wc-tp-cab-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 18px; }
+  .wc-tp-block-h { font-size: 26px; }
+  .wc-tp-podium { margin: auto 8px 0; }
+  .wc-fbar.wc-tp-fbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wc-page a.wc-tp-wface, .wc-tp-cells, .wc-tp-cell, .wc-page a.wc-tp-row, .wc-page a.wc-tp-rival { transition: none; }
+}
