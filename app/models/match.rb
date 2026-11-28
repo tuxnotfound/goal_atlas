@@ -53,6 +53,8 @@ class Match < ApplicationRecord
   belongs_to :replay_of_match, class_name: "Match", optional: true
 
   has_many :goals, dependent: :destroy
+  # The goals as they were scored, for the pages that list matches with their goals.
+  has_many :goals_in_order, -> { kept.ordered_within_match }, class_name: "Goal", inverse_of: :match
   has_many :shootout_kicks, dependent: :destroy
   has_many :video_links, as: :linkable, dependent: :destroy
   has_many :replays, class_name: "Match", foreign_key: :replay_of_match_id, dependent: :nullify, inverse_of: :replay_of_match

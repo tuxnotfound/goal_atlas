@@ -1,37 +1,102 @@
 <% seo_for title: "Matches",
            description: "Browse every FIFA World Cup match — group stage, knockout rounds, finals — with results, goals, and highlight links." %>
+<% content_for :main_class, "grow flex flex-col" %>
+<% content_for :head do %>
+  <%= preload_link_tag "fraunces-latin-opsz-normal.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
+<% end %>
+<% list = @list %>
 
-<div class="max-w-6xl mx-auto" data-controller="goal-filter">
+<div class="wc-page grow">
+  <section class="wc-lh">
+    <div class="wc-wrap wc-lh-in">
+      <div>
+        <p class="wc-kicker"><%= list.menus.cups.last&.year %> to <%= list.menus.cups.first&.year %></p>
+        <h1 class="wc-display wc-doc-title">Matches</h1>
+        <p class="wc-doc-dek">Every World Cup match, each with its goals on a line.</p>
+      </div>
+      <dl class="wc-lh-nums">
+        <div><dt>matches</dt><dd class="wc-display"><%= number_with_delimiter(list.all_count) %></dd></div>
+        <div><dt>goals</dt><dd class="wc-display"><%= number_with_delimiter(list.all_goals) %></dd></div>
+        <% if list.all_count.positive? %><div><dt>goals a match</dt><dd class="wc-display"><%= format("%.2f", list.all_goals.fdiv(list.all_count)) %></dd></div><% end %>
+      </dl>
+    </div>
+  </section>
 
-  <div class="mb-8 text-center">
-    <h1 class="font-serif text-4xl font-bold text-[#f0c870]">Matches</h1>
-    <p class="text-[10px] uppercase tracking-[0.3em] text-[#c89942] font-semibold mt-2">
-      <%= pluralize(@matches.size, "match") %> across <%= pluralize(@matches.map { |m| m.tournament_id }.uniq.size, "tournament") %>
-    </p>
-  </div>
-
-  <% if @matches.any? %>
-    <% match_years = @matches.map { |m| m.tournament.year }.uniq.sort.reverse %>
-
-    <% if match_years.size > 1 %>
-      <%= render "shared/year_filter", years: match_years %>
+  <%= turbo_frame_tag "matches", target: "_top" do %>
+    <%= form_with url: matches_path, method: :get, class: "wc-wrap wc-sec-tight", data: { controller: "auto-submit", turbo_frame: "matches", turbo_action: "advance" } do %>
+      <div class="wc-panel wc-fbar is-five" role="group" aria-label="Filter the matches">
+        <select name="cup" class="wc-sel <%= 'is-on' if list.tournament %>" aria-label="World Cup" data-action="auto-submit#submit">
+          <option value="">All World Cups</option>
+          <%= options_for_select(list.menus.cups.map { [it.year, it.year] }, list.tournament&.year) %>
+        </select>
+        <select name="stage" class="wc-sel <%= 'is-on' if list.stage_value %>" aria-label="Stage" data-action="auto-submit#submit">
+          <option value="">All stages</option>
+          <% list.menus.stages.each do |stage| %>
+            <option value="<%= stage.key %>" <%= "selected" if list.stage_value == stage.key %> <%= "disabled" if stage.missing %>><%= stage.label %></option>
+          <% end %>
+        </select>
+        <select name="team" class="wc-sel is-wide <%= 'is-on' if list.team_record %>" aria-label="Team" data-action="auto-submit#submit" data-auto-submit-clear-param="vs">
+          <option value="">Any team</option>
+          <%= options_for_select(list.menus.teams.map { [it.name, it.slug] }, list.team_record&.slug) %>
+        </select>
+        <select name="vs" class="wc-sel is-wide <%= 'is-on' if list.opponent %>" aria-label="Against" data-action="auto-submit#submit" <%= "disabled" unless list.team_record %>>
+          <option value="">Any opponent</option>
+          <%= options_for_select(list.menus.teams.reject { it == list.team_record }.map { ["v #{it.name}", it.slug] }, list.opponent&.slug) %>
+        </select>
+        <select name="ending" class="wc-sel is-wide <%= 'is-on' if list.ending_value %>" aria-label="How it ended" data-action="auto-submit#submit">
+          <option value="">Any ending</option>
+          <%= options_for_select([["In normal time", "regulation"], ["After extra time", "after_extra_time"], ["On penalties", "after_penalties"]], list.ending_value) %>
+        </select>
+      </div>
+      <div class="wc-tally">
+        <p class="wc-tally-text" role="status"><%= matches_tally(list) %></p>
+        <div class="wc-tally-side">
+          <% if list.filtered? %><%= link_to "Clear filters", matches_path, class: "wc-linkish", data: { turbo_frame: "matches", turbo_action: "advance" } %><% end %>
+          <select name="sort" class="wc-sel" aria-label="Order" data-action="auto-submit#submit">
+            <%= options_for_select([["Newest first", ""], ["Oldest first", "old"], ["Most goals first", "goals"]], list.sort.to_s) %>
+          </select>
+        </div>
+      </div>
     <% end %>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-      <% @matches.each do |match| %>
-        <div data-goal-filter-target="entry" data-year="<%= match.tournament.year %>">
-          <%= render "matches/card", match: match %>
+    <section class="wc-wrap wc-sec-tight wc-sec-last">
+      <% if list.count.positive? %>
+        <%= render "matches/key" %>
+        <div class="wc-list">
+          <% family = list.team_record&.family_ids %>
+          <% list.groups.each do |group| %>
+            <section class="wc-grp">
+              <% if group.tournament %>
+                <header class="wc-grp-head">
+                  <%= link_to group.tournament.year, tournament_path(group.tournament), class: "wc-display wc-grp-year" %>
+                  <p class="wc-grp-meta"><%= group.tournament.host_countries.to_sentence(last_word_connector: " and ") %><% if group.tournament.winner_team %> · won by <%= group.tournament.winner_team.flag_emoji %> <%= group.tournament.winner_team.name %><% end %></p>
+                  <p class="wc-grp-count"><%= pluralize(group.count, "match", plural: "matches") %> · <%= pluralize(group.goals, "goal") %></p>
+                </header>
+              <% end %>
+              <ol class="wc-rows">
+                <%= render partial: "matches/row", collection: group.matches, as: :match, locals: { flat: list.flat?, family: } %>
+              </ol>
+            </section>
+          <% end %>
+        </div>
+        <div class="wc-more">
+          <span class="wc-more-text">Showing <%= number_with_delimiter(list.shown) %> of <%= number_with_delimiter(list.count) %></span>
+          <% if list.count > list.shown %>
+            <%= link_to "Show #{[Matches::ListService::STEP, list.count - list.shown].min} more", matches_path(request.query_parameters.merge(limit: list.shown + Matches::ListService::STEP)), class: "wc-pill", data: { turbo_frame: "matches", turbo_action: "advance" } %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="wc-panel wc-none">
+          <% if list.ever_met? %>
+            <h3 class="wc-display">No match fits</h3>
+            <p><%= list.opponent ? "The two have met, but not in a match these filters keep." : "Take a filter off to see more." %></p>
+          <% else %>
+            <h3 class="wc-display"><%= list.team_record.name %> and <%= list.opponent.name %> have never met</h3>
+            <p>The archive holds no World Cup match between the two.</p>
+          <% end %>
+          <%= link_to "Clear filters", matches_path, class: "wc-pill", data: { turbo_frame: "matches", turbo_action: "advance" } %>
         </div>
       <% end %>
-    </div>
-
-    <p data-goal-filter-target="empty"
-       class="hidden text-sm text-[#c89942] text-center mt-4 uppercase tracking-[0.25em] font-semibold">
-      No matches in this tournament
-    </p>
-  <% else %>
-    <p class="text-sm text-[#c89942] text-center uppercase tracking-[0.25em] font-semibold">
-      No matches in our dataset yet
-    </p>
+    </section>
   <% end %>
 </div>
