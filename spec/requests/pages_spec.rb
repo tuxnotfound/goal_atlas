@@ -7,6 +7,14 @@ RSpec.describe "Pages", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("About The Goal Atlas")
     end
+
+    it "credits the Fjelstul World Cup Database the way its licence asks" do
+      get about_path
+      # CC BY-SA 4.0: the author's name, the copyright notice, the source and the licence.
+      expect(response.body).to include("© 2023 Joshua C. Fjelstul, Ph.D.")
+      expect(response.body).to include("https://www.github.com/jfjelstul/worldcup")
+      expect(response.body).to include("https://creativecommons.org/licenses/by-sa/4.0/legalcode")
+    end
   end
 
   describe "GET /privacy" do

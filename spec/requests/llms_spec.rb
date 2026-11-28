@@ -14,6 +14,8 @@ RSpec.describe "Llms", type: :request do
       expect(response.body).to include("FIFA World Cup 2022")
       expect(response.body).to include("Qatar")
       expect(response.body).to include("won by Argentina")
+      expect(response.body).to include("© 2023 Joshua C. Fjelstul, Ph.D.")
+      expect(response.body).to include("https://creativecommons.org/licenses/by-sa/4.0/legalcode")
     end
   end
 end
