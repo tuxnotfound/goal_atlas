@@ -23,7 +23,8 @@
 .wc-page { background: #06140d; color: #e8e2cc; }
 .wc-page a { color: inherit; }
 .wc-display { font-family: Fraunces, ui-serif, Georgia, serif; font-optical-sizing: auto; }
-.wc-wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 32px; box-sizing: border-box; }
+/* The layout's own container (max-w-7xl px-6), so the header, the page and the footer share one edge. */
+.wc-wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
 .wc-kicker { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: #c89942; }
 .wc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -92,7 +93,6 @@
   .wc-yr { font-size: 56px; }
 }
 @media (max-width: 600px) {
-  .wc-wrap { padding: 0 16px; }
   .wc-facts { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; }
   .wc-fact-vid { grid-column: 1 / -1; }
 }
@@ -404,6 +404,7 @@
   .wc-hero, .wc-index-hero, .wc-index-hero-text { min-height: 0; }
   .wc-index-hero-text { padding-top: 56px; padding-bottom: 40px; }
   .wc-hero-text { padding-top: 56px; padding-bottom: 48px; }
+  .wc-hero-title { gap: 14px; font-size: clamp(2.6rem, 15vw, 3.4rem); }
   .wc-arena { height: auto !important; display: flex; flex-direction: column; gap: 12px; margin: 16px 0 0; }
   .wc-gc, .wc-mt { position: relative; left: auto !important; top: auto !important; width: auto !important; padding: 0; --z: 1 !important; }
   .wc-gc { height: 290px !important; }
