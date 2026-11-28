@@ -15,7 +15,7 @@ export default class extends Controller {
     this.order = this.stageTargets.map((button) => button.dataset.key)
     this.current = this.order[0]
     this.followed = null
-    this.still = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 760px)")
+    this.still = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 1139px)")
   }
 
   disconnect() {

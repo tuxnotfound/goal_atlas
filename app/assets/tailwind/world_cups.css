@@ -396,15 +396,9 @@
   .wc-kt, .wc-kseg { display: none; }
 }
 
-/* Phones: the arena becomes a list of the stage's cards and tiles, one under the other, at their
-   plain size. The stage buttons, follow and flip still work; the teams do not travel. */
-@media (max-width: 760px) {
-  .wc-section { padding-top: 64px; }
-  .wc-h2 { font-size: 36px; }
-  .wc-hero, .wc-index-hero, .wc-index-hero-text { min-height: 0; }
-  .wc-index-hero-text { padding-top: 56px; padding-bottom: 40px; }
-  .wc-hero-text { padding-top: 56px; padding-bottom: 48px; }
-  .wc-hero-title { gap: 14px; font-size: clamp(2.6rem, 15vw, 3.4rem); }
+/* Windows narrower than the arena needs (1140px): it becomes a list of the stage's cards and tiles
+   at their plain size. The stage buttons, follow and flip still work; the teams do not travel. */
+@media (max-width: 1139px) {
   .wc-arena { height: auto !important; display: flex; flex-direction: column; gap: 12px; margin: 16px 0 0; }
   .wc-gc, .wc-mt { position: relative; left: auto !important; top: auto !important; width: auto !important; padding: 0; --z: 1 !important; }
   .wc-gc { height: 290px !important; }
@@ -424,6 +418,20 @@
   .wc-mt.is-mirror:not(.is-wide) .wc-mt-team { flex-direction: row; text-align: left; }
   .wc-mt.is-mirror:not(.is-wide) .wc-mt-goals { justify-content: flex-start; }
   .wc-trip { display: none; }
+}
+/* Between a phone and that width the list runs two across; the final and third place sit centred, one above the other. */
+@media (min-width: 761px) and (max-width: 1139px) {
+  .wc-arena { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .wc-mt.is-final, .wc-mt.is-third { grid-column: 1 / -1; justify-self: center; width: min(100%, 560px) !important; }
+}
+/* Phones. */
+@media (max-width: 760px) {
+  .wc-section { padding-top: 64px; }
+  .wc-h2 { font-size: 36px; }
+  .wc-hero, .wc-index-hero, .wc-index-hero-text { min-height: 0; }
+  .wc-index-hero-text { padding-top: 56px; padding-bottom: 40px; }
+  .wc-hero-text { padding-top: 56px; padding-bottom: 48px; }
+  .wc-hero-title { gap: 14px; font-size: clamp(2.6rem, 15vw, 3.4rem); }
   .wc-road-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .wc-road-note { grid-column: 1 / -1; grid-row: 1; }
   .wc-podium { margin: 24px 8px 0; }
