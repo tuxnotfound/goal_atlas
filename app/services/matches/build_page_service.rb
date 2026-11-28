@@ -61,10 +61,7 @@ module Matches
     end
 
     def meetings_of(home, away)
-      ours = (home.successor_team || home).family_ids
-      theirs = (away.successor_team || away).family_ids
-      played.where("(home_team_id IN (:ours) AND away_team_id IN (:theirs)) OR (home_team_id IN (:theirs) AND away_team_id IN (:ours))", ours:, theirs:)
-            .includes(:home_team, :away_team, :tournament).order(:date, :id).to_a
+      played.between(home, away).includes(:home_team, :away_team, :tournament).order(:date, :id).to_a
     end
   end
 end

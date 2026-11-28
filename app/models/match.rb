@@ -67,6 +67,13 @@ class Match < ApplicationRecord
   validate :teams_present_unless_placeholder
 
   scope :ordered_by_date, -> { order(date: :asc, id: :asc) }
+  # Every match between two nations, the teams they played as before included.
+  scope :between, ->(one, other) {
+    ours = (one.successor_team || one).family_ids
+    theirs = (other.successor_team || other).family_ids
+    where("(matches.home_team_id IN (:ours) AND matches.away_team_id IN (:theirs)) OR " \
+          "(matches.home_team_id IN (:theirs) AND matches.away_team_id IN (:ours))", ours:, theirs:)
+  }
 
   # True for a knockout slot still awaiting a team — a scheduled match in a
   # knockout round with a source label standing in for the missing team(s).

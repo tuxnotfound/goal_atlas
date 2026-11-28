@@ -5,14 +5,8 @@ class GoalsController < ApplicationController
   end
 
   def show
-    @goal = Goal.kept.includes(:goal_tags).friendly.find(params[:slug])
-    @match = @goal.match
-    @tournament = @match.tournament
-    @scorer = @goal.player
-    @scoring_team = @goal.scoring_team
-    @opponent_team = @goal.opponent_team
-
-    @video_links = @goal.video_links.kept.active
-    @match_video_links = @match.video_links.kept.active
+    @goal = Goal.kept.includes(:goal_tags, :scoring_team, player: :selected_portrait, match: %i[home_team away_team tournament stadium])
+                .friendly.find(params[:slug])
+    @page = Goals::BuildPageService.new(goal: @goal).tap(&:call)
   end
 end

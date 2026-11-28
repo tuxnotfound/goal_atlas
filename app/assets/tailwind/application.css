@@ -5,6 +5,7 @@
 @import "./records.css";
 @import "./lists.css";
 @import "./match_page.css";
+@import "./goal_page.css";
 
 /* ─── Text face ──────────────────────────────────────────────────────────
    Inter, served from this site, sets every page's text, so a page reads the

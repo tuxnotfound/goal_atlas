@@ -1,0 +1,29 @@
+<%# The scorer's World Cup goals: a row for each World Cup, a tile for each goal, this one lit.
+    Locals: goal, page. %>
+<% player = goal.player %>
+<section id="scorer" class="wc-wrap wc-sec">
+  <p class="wc-kicker">Goal <%= page.career_place %> of <%= page.career.size %></p>
+  <h2 class="wc-display wc-h2"><%= short_name(player.name) %> at the World Cup</h2>
+  <p class="wc-dek"><%= goal_career_said(page) %></p>
+  <div class="wc-gp-led">
+    <% page.career.chunk_while { |one, two| one.match.tournament_id == two.match.tournament_id }.each do |goals| %>
+      <% cup = goals.first.match.tournament %>
+      <div class="wc-gp-led-row">
+        <%= link_to tournament_path(cup), class: "wc-gp-led-cup" do %><span class="wc-display wc-gp-led-year"><%= cup.year %></span><span class="wc-gp-led-n"><%= pluralize(goals.size, "goal") %></span><% end %>
+        <div class="wc-gp-led-goals">
+          <% goals.each do |tile| %>
+            <% number = page.career.index(tile) + 1 %>
+            <% said = goal_tile_said(tile, number) %>
+            <% face = capture do %><span class="wc-gp-tk-i" aria-hidden="true"><%= number %></span><span class="wc-gp-tk-flag" aria-hidden="true"><%= tile.opponent_team.flag_emoji %></span><span class="wc-display wc-gp-tk-min" aria-hidden="true"><%= minute_mark(tile) %></span><% end %>
+            <% if tile == goal %>
+              <span class="wc-gp-tk is-here" role="img" aria-label="<%= said %>: this goal" title="<%= said %>"><%= face %></span>
+            <% else %>
+              <%= link_to face, goal_path(tile), class: "wc-gp-tk", title: said, aria: { label: said } %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  <p class="wc-gp-led-foot"><span>Each tile is a goal: the flag is the opponent, the number the minute.</span><%= link_to "#{player.name}’s page →", player_path(player), class: "wc-pill" %></p>
+</section>
