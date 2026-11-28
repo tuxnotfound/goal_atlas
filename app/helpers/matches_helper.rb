@@ -30,6 +30,7 @@ module MatchesHelper
   # team, its record: "121 matches · 76 won, 19 drawn, 26 lost · 248 scored, 139 conceded".
   def matches_tally(list)
     matches = pluralize(number_with_delimiter(list.count), "match", plural: "matches")
+    matches += " at #{list.ground.name}" if list.ground
     return "#{matches} · #{pluralize(number_with_delimiter(list.goals), 'goal')}" if list.count.zero?
 
     record = list.record

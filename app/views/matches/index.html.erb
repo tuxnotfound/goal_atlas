@@ -47,6 +47,7 @@
           <option value="">Any ending</option>
           <%= options_for_select([["In normal time", "regulation"], ["After extra time", "after_extra_time"], ["On penalties", "after_penalties"]], list.ending_value) %>
         </select>
+        <% if list.ground %><input type="hidden" name="stadium" value="<%= list.ground.slug %>"><% end %>
       </div>
       <div class="wc-tally">
         <p class="wc-tally-text" role="status"><%= matches_tally(list) %></p>

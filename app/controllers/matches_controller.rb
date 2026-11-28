@@ -1,6 +1,6 @@
 class MatchesController < ApplicationController
   def index
-    @list = Matches::ListService.new(params.permit(:cup, :stage, :team, :vs, :ending, :sort, :limit).to_h).tap(&:call)
+    @list = Matches::ListService.new(params.permit(:cup, :stage, :team, :vs, :ending, :stadium, :sort, :limit).to_h).tap(&:call)
   end
 
   def show

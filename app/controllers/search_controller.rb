@@ -1,6 +1,5 @@
 class SearchController < ApplicationController
   def index
-    @query   = params[:q].to_s.strip
-    @results = Search.new(@query)
+    @search = Archive::SearchService.new(q: params[:q], only: params[:only]).tap(&:call)
   end
 end

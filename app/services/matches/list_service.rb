@@ -2,7 +2,8 @@ module Matches
   # The matches list: every World Cup match played, narrowed the way its menus ask (a World Cup, a
   # stage, a team and its opponent, how the match ended), in the order asked, as many as asked. A
   # team stands for its family: West Germany's matches are Germany's. Values the menus do not offer
-  # are ignored, so a stale or hand-typed link still lists something.
+  # are ignored, so a stale or hand-typed link still lists something. A stadium (from the search
+  # page) narrows the list too, though no menu offers one.
   class ListService < ApplicationService
     STEP = 40
     ENDINGS = %w[regulation after_extra_time after_penalties].freeze
@@ -12,7 +13,7 @@ module Matches
     Group = Data.define(:tournament, :matches, :count, :goals)
     Record = Data.define(:won, :drawn, :lost, :scored, :conceded)
 
-    attr_accessor :cup, :stage, :team, :vs, :ending, :sort, :limit
+    attr_accessor :cup, :stage, :team, :vs, :ending, :stadium, :sort, :limit
     attr_reader :groups, :count, :goals, :record, :menus, :all_count, :all_goals
 
     def tournament
@@ -27,6 +28,10 @@ module Matches
       @opponent ||= (canonical(vs) if team_record)
     end
 
+    def ground
+      @ground ||= (Stadium.kept.find_by(slug: stadium) if stadium.present?)
+    end
+
     # A stage the World Cup picked never had is ignored, so picking another World Cup never empties the list.
     def stage_value
       stage.to_s if Match.stages.key?(stage.to_s) && menus&.stages&.none? { it.key == stage.to_s && it.missing }
@@ -36,7 +41,7 @@ module Matches
     # True when the list runs on without World Cup headings: ordered by goals, or one team's matches.
     def flat? = sort == "goals" || team_record.present?
 
-    def filtered? = [tournament, stage_value, team_record, ending_value].any?
+    def filtered? = [tournament, stage_value, team_record, ending_value, ground].any?
 
     def shown = [count, wanted].min
 
@@ -75,6 +80,7 @@ module Matches
       list = list.where(tournament:) if tournament
       list = list.where(stage: stage_value) if stage_value
       list = list.where(result_type: ending_value) if ending_value
+      list = list.where(stadium: ground) if ground
       list = list.where("matches.home_team_id IN (:ids) OR matches.away_team_id IN (:ids)", ids: team_record.family_ids) if team_record
       list = list.where(between(team_record.family_ids, opponent.family_ids)) if opponent
       list
