@@ -2,69 +2,112 @@
            description: "About The Goal Atlas — an independent, ad-supported archive of every "  \
                         "FIFA World Cup match and goal, and the players who scored them, with "  \
                         "timelines, records, and links to official highlights." %>
+<% content_for :main_class, "grow flex flex-col" %>
+<% content_for :head do %>
+  <%= preload_link_tag "fraunces-latin-opsz-normal.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
+<% end %>
+<%# The breadcrumbs stay for their structured data; the header's logo is the way home. %>
+<div hidden><%= render "shared/breadcrumbs", crumbs: [["About", nil]] %></div>
 
-<div class="max-w-3xl mx-auto">
-  <%= render "shared/breadcrumbs", crumbs: [["About", nil]] %>
+<div class="wc-page grow">
+  <section class="wc-doc-hero">
+    <span class="wc-pm wc-pm-half" aria-hidden="true"></span>
+    <span class="wc-pm wc-pm-circle" aria-hidden="true"></span>
+    <span class="wc-pm wc-pm-spot" aria-hidden="true"></span>
+    <div class="wc-wrap wc-doc-hero-in">
+      <p class="wc-kicker">The project</p>
+      <h1 class="wc-display wc-doc-title">About The Goal Atlas</h1>
+      <p class="wc-doc-dek">An independent labour of love for the history of the World Cup.</p>
+    </div>
+  </section>
 
-  <header class="mb-8">
-    <h1 class="font-serif text-4xl md:text-5xl font-bold text-[#f0c870]">About The Goal Atlas</h1>
-    <p class="text-[#8aa898] mt-3 leading-relaxed">
-      An independent labour of love for the history of the World Cup.
-    </p>
-  </header>
+  <section class="wc-wrap wc-sec">
+    <div class="wc-lead-grid wc-text">
+      <p class="wc-lead">
+        <strong>The Goal Atlas</strong> is an interactive archive of every FIFA World Cup since
+        1930 — every tournament, match, team, and goal, and the players who scored them, organised
+        so you can move from a final scoreline down to a single goal and back out to a player's
+        whole career in a few clicks. Where an official or public highlight exists, we link to it
+        and mark the moment in the match timeline, so you can jump straight to the play rather
+        than scrubbing through a full replay.
+      </p>
+      <aside class="wc-panel wc-note">
+        <p class="wc-kicker">Not affiliated with FIFA</p>
+        <p>
+          The project is built and maintained by a single football supporter, independently and in
+          spare time. It is not affiliated with, endorsed by, or connected to FIFA or any football
+          federation. All trademarks, footage, and media belong to their respective owners; we host
+          no video ourselves and link only to material already published by its rights holders.
+        </p>
+      </aside>
+    </div>
+  </section>
 
-  <div class="space-y-4 text-[#e8d99c]/90 leading-relaxed">
-    <p>
-      <strong class="text-[#f0c870]">The Goal Atlas</strong> is an interactive archive of every
-      FIFA World Cup since 1930 — every tournament, match, team, and goal, and the players who
-      scored them, organised so you can move from a final scoreline down to a single goal and back
-      out to a player's whole career in a few clicks. Where an official or public highlight
-      exists, we link to it and mark the moment in the match timeline, so you can jump straight to
-      the play rather than scrubbing through a full replay.
-    </p>
-    <p>
-      The project is built and maintained by a single football supporter, independently and in
-      spare time. It is not affiliated with, endorsed by, or connected to FIFA or any football
-      federation. All trademarks, footage, and media belong to their respective owners; we host no
-      video ourselves and link only to material already published by its rights holders.
-    </p>
+  <section class="wc-wrap wc-sec" aria-label="The archive today">
+    <p class="wc-kicker">The archive today</p>
+    <div class="wc-nums">
+      <%= link_to tournaments_path, class: "wc-num" do %>
+        <span class="wc-display wc-num-n"><%= number_with_delimiter(@counts.world_cups) %></span><span class="wc-num-l">World Cups</span>
+      <% end %>
+      <%= link_to matches_path, class: "wc-num" do %>
+        <span class="wc-display wc-num-n"><%= number_with_delimiter(@counts.matches) %></span><span class="wc-num-l">matches</span>
+      <% end %>
+      <%= link_to goals_path, class: "wc-num" do %>
+        <span class="wc-display wc-num-n"><%= number_with_delimiter(@counts.goals) %></span><span class="wc-num-l">goals</span>
+      <% end %>
+      <%= link_to records_path, class: "wc-num" do %>
+        <span class="wc-display wc-num-n"><%= number_with_delimiter(@counts.scorers) %></span><span class="wc-num-l">scorers</span>
+      <% end %>
+      <%= link_to goals_path(video: 1), class: "wc-num" do %>
+        <span class="wc-display wc-num-n"><%= @counts.watchable_percent %>%</span><span class="wc-num-l">of the goals have video</span>
+      <% end %>
+    </div>
+  </section>
 
-    <h2 class="font-serif text-2xl text-[#f0c870] pt-6">Where the data comes from</h2>
-    <p>
-      Match results, goals, and squads are built on open, publicly available World Cup
-      datasets, then cleaned, cross-checked, and enriched by hand — adding goal timelines, video
-      links, player profiles, and the all-time
-      <%= link_to "records", records_path, class: "text-[#c89942] hover:text-[#f0c870] underline transition" %>
-      and leaderboards you won't find pre-assembled anywhere else. Mistakes are inevitable across a
-      century of football; if you spot one, please tell us.
-    </p>
-    <p class="text-sm text-[#8aa898]">
-      Data for 1930 to 2022 comes from the
-      <a href="https://www.github.com/jfjelstul/worldcup" target="_blank" rel="noopener"
-         class="text-[#c89942] hover:text-[#f0c870] underline transition">Fjelstul World Cup Database</a>,
-      © 2023 Joshua C. Fjelstul, Ph.D., used under
-      <a href="https://creativecommons.org/licenses/by-sa/4.0/legalcode" target="_blank" rel="noopener"
-         class="text-[#c89942] hover:text-[#f0c870] underline transition">CC BY-SA 4.0</a>.
-      We cleaned it, cross-checked it and added to it. Our version of that data is shared under
-      the same licence.
-    </p>
-
-    <h2 class="font-serif text-2xl text-[#f0c870] pt-6">How the site is funded</h2>
-    <p>
-      The Goal Atlas is free to use and supported by advertising and by readers. Running the site
-      costs money, and ads help keep it online and growing. If you'd rather support it directly,
-      you can
-      <a href="https://ko-fi.com/tux404" target="_blank" rel="noopener"
-         class="text-[#c89942] hover:text-[#f0c870] underline transition">buy a coffee on Ko-fi</a>.
-      How we handle advertising and your data is set out in our
-      <%= link_to "Privacy Policy", privacy_path, class: "text-[#c89942] hover:text-[#f0c870] underline transition" %>.
-    </p>
-
-    <h2 class="font-serif text-2xl text-[#f0c870] pt-6">Get in touch</h2>
-    <p>
-      Corrections, missing video links, and feedback are always welcome — see the
-      <%= link_to "Contact", contact_path, class: "text-[#c89942] hover:text-[#f0c870] underline transition" %>
-      page.
-    </p>
-  </div>
+  <section class="wc-wrap wc-sec wc-sec-last">
+    <div class="wc-cards wc-text">
+      <div class="wc-panel wc-dcard">
+        <h2 class="wc-display">Where the data comes from</h2>
+        <p>
+          Match results, goals, and squads are built on open, publicly available World Cup
+          datasets, then cleaned, cross-checked, and enriched by hand — adding goal timelines,
+          video links, player profiles, and the all-time <%= link_to "records", records_path %>
+          and leaderboards you won't find pre-assembled anywhere else. Mistakes are inevitable
+          across a century of football; if you spot one, please tell us.
+        </p>
+        <p class="wc-credit">
+          Data for 1930 to 2022 comes from the
+          <a href="https://www.github.com/jfjelstul/worldcup" target="_blank" rel="noopener">Fjelstul World Cup Database</a>,
+          © 2023 Joshua C. Fjelstul, Ph.D., used under
+          <a class="wc-nb" href="https://creativecommons.org/licenses/by-sa/4.0/legalcode" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
+          We cleaned it, cross-checked it and added to it. Our version of that data is shared under
+          the same licence.
+        </p>
+        <div class="wc-acts"><%= link_to "Records →", records_path, class: "wc-pill" %></div>
+      </div>
+      <div class="wc-panel wc-dcard">
+        <h2 class="wc-display">How the site is funded</h2>
+        <p>
+          The Goal Atlas is free to use and supported by advertising and by readers. Running the
+          site costs money, and ads help keep it online and growing. If you'd rather support it
+          directly, you can <a href="https://ko-fi.com/tux404" target="_blank" rel="noopener">buy a coffee on Ko-fi</a>.
+          How we handle advertising and your data is set out in our <%= link_to "Privacy Policy", privacy_path %>.
+        </p>
+        <div class="wc-acts">
+          <a class="wc-pill is-primary" href="https://ko-fi.com/tux404" target="_blank" rel="noopener">Support on Ko-fi →</a>
+          <%= link_to "Privacy Policy →", privacy_path, class: "wc-pill" %>
+        </div>
+      </div>
+    </div>
+    <div class="wc-panel wc-touch wc-text">
+      <div>
+        <h2 class="wc-display">Get in touch</h2>
+        <p>Corrections, missing video links, and feedback are always welcome — see the <%= link_to "Contact", contact_path %> page.</p>
+      </div>
+      <div class="wc-touch-side">
+        <a class="wc-display wc-touch-mail" href="mailto:tuxnotfound@cioga.eu">tuxnotfound@cioga.eu</a>
+        <%= link_to "Contact →", contact_path, class: "wc-pill" %>
+      </div>
+    </div>
+  </section>
 </div>

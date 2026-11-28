@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "./world_cups.css";
+@import "./floodlights.css";
+@import "./documents.css";
 
 /* ─── Text face ──────────────────────────────────────────────────────────
    Inter, served from this site, sets every page's text, so a page reads the
