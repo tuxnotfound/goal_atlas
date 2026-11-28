@@ -66,7 +66,7 @@
 
 /* A player's face: a small cut of the portrait, or the initials where the archive has none. */
 .wc-avatar { position: relative; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; overflow: hidden; width: 44px; aspect-ratio: 10 / 11; border-radius: 8px; background: #102b1e; box-shadow: inset 0 0 0 1px rgba(240, 200, 112, .18); font-size: 14px; font-weight: 700; color: #c89942; }
-.wc-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fefbf5; }
+.wc-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 /* A play mark: a ring with a triangle, for "this has video". */
 .wc-playmark { flex: 0 0 auto; position: relative; display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid currentColor; }

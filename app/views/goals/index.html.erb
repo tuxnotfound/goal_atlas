@@ -1,88 +1,137 @@
 <% seo_for title: "Goals",
-           description: "Every FIFA World Cup goal, filterable by tournament, stage, type, and tag. Watch highlights linked from official sources." %>
+           description: "Every FIFA World Cup goal, filterable by tournament, stage, kind, team and minute. Watch highlights linked from official sources." %>
+<% content_for :main_class, "grow flex flex-col" %>
+<% content_for :head do %>
+  <%= preload_link_tag "fraunces-latin-opsz-normal.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
+<% end %>
+<% list = @list %>
+<% map = list.map %>
+<% frame = { turbo_frame: "goals", turbo_action: "advance" } %>
 
-<div class="max-w-6xl mx-auto">
-
-  <div class="mb-8 text-center">
-    <h1 class="font-serif text-4xl font-bold text-[#f0c870]">Goals</h1>
-    <p class="text-[10px] uppercase tracking-[0.3em] text-[#c89942] font-semibold mt-2">
-      <%= pluralize(@goal_count, "goal") %> in the archive
-    </p>
-    <% if any_goal_filter_active? %>
-      <%= link_to "Clear filters", goals_path,
-                  class: "inline-block mt-3 text-[10px] uppercase tracking-[0.3em] text-[#c89942] hover:text-[#f0c870] font-semibold transition" %>
-    <% end %>
-  </div>
-
-  <%# === Filter rows — parchment chips for Tournament (always shown) and
-       Stage (only when a tournament is selected, and only that tournament's
-       actual stages). Each chip is a real link so filters persist into
-       pagination URLs. === %>
-  <section class="space-y-4 mb-8">
-    <% if @tournaments.size > 1 %>
+<div class="wc-page grow">
+  <section class="wc-lh">
+    <div class="wc-wrap wc-lh-in">
       <div>
-        <div class="text-[10px] uppercase tracking-[0.3em] text-[#c89942] font-semibold mb-2 text-center">
-          Tournament
-        </div>
-        <div class="flex flex-wrap justify-center gap-2">
-          <% @tournaments.each do |t| %>
-            <%= link_to t.year, goal_filter_url(:tournament, t.year),
-                        class: goal_filter_chip_class(goal_filter_active?(:tournament, t.year)) %>
-          <% end %>
-        </div>
+        <p class="wc-kicker"><%= list.menus.cups.last&.year %> to <%= list.menus.cups.first&.year %></p>
+        <h1 class="wc-display wc-doc-title">Goals</h1>
+        <p class="wc-doc-dek">Every World Cup goal. Pick a minute, a World Cup, a team or a scorer.</p>
       </div>
-    <% end %>
-
-    <% if @selected_tournament && @stages.any? %>
-      <div>
-        <div class="text-[10px] uppercase tracking-[0.3em] text-[#c89942] font-semibold mb-2 text-center">
-          Stage
-        </div>
-        <div class="flex flex-wrap justify-center gap-2">
-          <% @stages.each do |s| %>
-            <%= link_to s.humanize, goal_filter_url(:stage, s),
-                        class: goal_filter_chip_class(goal_filter_active?(:stage, s)) %>
-          <% end %>
-        </div>
-      </div>
-    <% end %>
+      <dl class="wc-lh-nums">
+        <div><dt>goals</dt><dd class="wc-display"><%= number_with_delimiter(list.archive.goals) %></dd></div>
+        <div><dt>scorers</dt><dd class="wc-display"><%= number_with_delimiter(list.archive.scorers) %></dd></div>
+        <div><dt>have video</dt><dd class="wc-display"><%= list.archive.watchable_percent %>%</dd></div>
+      </dl>
+    </div>
   </section>
 
-  <% if @goals.any? %>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <% @goals.each do |g| %>
-        <%= render "goals/goal_row", goal: g %>
-      <% end %>
-    </div>
+  <%= turbo_frame_tag "goals", target: "_top", data: { controller: "frame-focus", action: "turbo:before-frame-render->frame-focus#keep turbo:frame-render->frame-focus#restore" } do %>
+    <%= form_with url: goals_path, method: :get, data: { controller: "auto-submit", **frame } do %>
+      <section class="wc-wrap wc-sec-tight">
+        <div class="wc-panel wc-fbar is-six" role="group" aria-label="Filter the goals">
+          <select name="cup" class="wc-sel <%= 'is-on' if list.picked_cup %>" aria-label="World Cup" data-action="auto-submit#submit">
+            <option value="">All World Cups</option>
+            <%= options_for_select(list.menus.cups.map { [it.year, it.year] }, list.picked_cup&.year) %>
+          </select>
+          <select name="kind" class="wc-sel <%= 'is-on' if list.kind_value %>" aria-label="Kind of goal" data-action="auto-submit#submit">
+            <%= options_for_select([["All goals", ""], ["Winners", "win"], ["Penalties", "pen"], ["Own goals", "og"]], list.kind_value.to_s) %>
+          </select>
+          <select name="video" class="wc-sel <%= 'is-on' if list.video? %>" aria-label="Video" data-action="auto-submit#submit">
+            <%= options_for_select([["Video or not", ""], ["With video", "1"]], list.video? ? "1" : "") %>
+          </select>
+          <select name="team" class="wc-sel is-wide <%= 'is-on' if list.team_record %>" aria-label="Team that scored" data-action="auto-submit#submit">
+            <option value="">Any team</option>
+            <%= options_for_select(list.menus.teams.map { [it.name, it.slug] }, list.team_record&.slug) %>
+          </select>
+          <select name="stage" class="wc-sel <%= 'is-on' if list.stage_value %>" aria-label="Stage" data-action="auto-submit#submit">
+            <option value="">All stages</option>
+            <% list.menus.stages.each do |stage| %>
+              <option value="<%= stage.key %>" <%= "selected" if list.stage_value == stage.key %> <%= "disabled" if stage.missing %>><%= stage.label %></option>
+            <% end %>
+          </select>
+          <input type="search" name="q" value="<%= list.q %>" class="wc-inp is-wide <%= 'is-on' if list.query.present? %>" aria-label="Scorer" placeholder="A scorer's name" autocomplete="off" data-action="input->auto-submit#later">
+          <% if list.type.present? %><input type="hidden" name="type" value="<%= list.type %>"><% end %>
+          <% if list.tag.present? %><input type="hidden" name="tag" value="<%= list.tag %>"><% end %>
+        </div>
+      </section>
 
-    <% if @pagy.pages > 1 %>
-      <%# Parchment-styled pager. %>
-      <nav class="mt-10 flex items-center justify-between text-[10px] uppercase tracking-[0.3em] text-[#c89942] font-semibold">
-        <div>
-          Showing
-          <span class="font-mono text-[#f0c870] tabular-nums tracking-normal text-sm"><%= @pagy.from %>&ndash;<%= @pagy.to %></span>
-          of
-          <span class="font-mono text-[#f0c870] tabular-nums tracking-normal text-sm"><%= @pagy.count %></span>
+      <section class="wc-wrap wc-sec-tight" data-controller="minute-map" data-action="minute-map:picked->auto-submit#submit">
+        <div class="wc-panel wc-mm">
+          <div class="wc-mm-head">
+            <div>
+              <h2 class="wc-display wc-mm-h">When they were scored</h2>
+              <p class="wc-mm-sub">One bar a minute.<% if map.busiest %> The busiest: <%= map.busiest.label %>, <%= pluralize(map.top, "goal") %>.<% end %></p>
+            </div>
+            <select name="minutes" class="wc-sel <%= 'is-on' if list.range %>" aria-label="Minutes" data-action="minute-map#choose auto-submit#submit">
+              <option value="">All minutes</option>
+              <%= options_for_select([["The first 15", "first15"], ["Just before the break", "break"], ["The last 10 of normal time", "last10"],
+                                      ["After the 90th", "after90"], ["Extra time", "extra"]].select { map.stretches.key?(it.last) }, list.minutes_choice) %>
+              <option value="custom" <%= "selected" if list.minutes_choice == "custom" %> <%= "disabled" unless list.minutes_choice == "custom" %>>Picked on the map</option>
+            </select>
+            <input type="hidden" name="from" value="<%= list.range&.first&.key if list.minutes_choice == 'custom' %>" data-minute-map-target="from">
+            <input type="hidden" name="to" value="<%= list.range&.last&.key if list.minutes_choice == 'custom' %>" data-minute-map-target="to">
+          </div>
+          <% places = minute_map_places(map) %>
+          <div class="wc-mm-plot" style="grid-template-columns: <%= minute_map_columns(map) %>" data-minute-map-target="plot"
+               data-action="pointerdown->minute-map#press pointermove->minute-map#drag pointerup->minute-map#release pointercancel->minute-map#cancel">
+            <% minute_map_lines(map.top).each do |value, at| %>
+              <i class="wc-mm-line" style="bottom: <%= at %>"><span><%= value %></span></i>
+            <% end %>
+            <% if list.range %>
+              <i class="wc-mm-band" style="grid-column: <%= places[list.range.first.index] %> / <%= places[list.range.last.index] + 1 %>"></i>
+            <% end %>
+            <% map.bins.each do |bin| %>
+              <button type="button" class="<%= minute_bar_class(bin, list.range, map.bins.size) %>" style="grid-column: <%= places[bin.index] %>" tabindex="-1" aria-hidden="true"
+                      data-minute-map-target="bar" data-key="<%= bin.key %>" data-index="<%= bin.index %>">
+                <i class="wc-mm-bar" style="height: <%= minute_bar_height(map.counts[bin.index], map.top) %>"><span class="wc-tip"><%= bin.label %> · <%= pluralize(map.counts[bin.index], "goal") %></span></i>
+                <% if (axis = minute_axis(bin)) %><span class="wc-mm-ax"><%= axis %></span><% end %>
+              </button>
+            <% end %>
+          </div>
+          <div class="wc-mm-parts" style="grid-template-columns: <%= minute_map_columns(map) %>" aria-hidden="true">
+            <% minute_map_parts(map).each do |label, span, added| %>
+              <span class="<%= 'is-added' if added %>" style="grid-column: <%= span %>"><%= label %></span>
+            <% end %>
+          </div>
+          <div class="wc-mm-foot">
+            <p class="wc-mm-said" role="status"><%= minute_range_said(list) %></p>
+            <details class="wc-mm-nums">
+              <summary>The numbers behind the map</summary>
+              <ul class="wc-mm-table">
+                <% minute_bands(map).each do |label, count| %><li><b><%= label %></b><%= count %></li><% end %>
+              </ul>
+            </details>
+          </div>
         </div>
-        <div class="flex items-center gap-3">
-          <% if @pagy.prev %>
-            <%= link_to "← Prev", url_for(request.query_parameters.merge(page: @pagy.prev)),
-                        class: "px-3 py-1.5 rounded-full border border-[#c89942]/45 hover:border-[#f0c870] hover:text-[#f0c870] transition" %>
-          <% end %>
-          <span class="text-[#c89942]/75 tracking-normal normal-case">
-            Page <span class="font-mono text-[#f0c870] tabular-nums text-sm"><%= @pagy.page %></span>
-            of <span class="font-mono text-[#f0c870] tabular-nums text-sm"><%= @pagy.pages %></span>
-          </span>
-          <% if @pagy.next %>
-            <%= link_to "Next →", url_for(request.query_parameters.merge(page: @pagy.next)),
-                        class: "px-3 py-1.5 rounded-full border border-[#c89942]/45 hover:border-[#f0c870] hover:text-[#f0c870] transition" %>
-          <% end %>
+        <div class="wc-tally">
+          <p class="wc-tally-text" role="status"><%= pluralize(number_with_delimiter(list.count), "goal") %><% if list.count.positive? %> · <%= number_with_delimiter(list.with_video) %> with video<% end %></p>
+          <div class="wc-tally-side">
+            <% if list.filtered? %><%= link_to "Clear filters", goals_path, class: "wc-linkish", data: frame %><% end %>
+            <select name="sort" class="wc-sel" aria-label="Order" data-action="auto-submit#submit">
+              <%= options_for_select([["Newest first", ""], ["Oldest first", "old"], ["Earliest minute first", "early"], ["Latest minute first", "late"]], list.sort.to_s) %>
+            </select>
+          </div>
         </div>
-      </nav>
+      </section>
     <% end %>
-  <% else %>
-    <p class="text-sm text-[#c89942] text-center uppercase tracking-[0.25em] font-semibold py-8">
-      No goals match these filters
-    </p>
+
+    <section class="wc-wrap wc-sec-tight wc-sec-last">
+      <% if list.count.positive? %>
+        <ol class="wc-rows">
+          <%= render partial: "goals/row", collection: list.goals, as: :goal %>
+        </ol>
+        <div class="wc-more">
+          <span class="wc-more-text">Showing <%= number_with_delimiter(list.shown) %> of <%= number_with_delimiter(list.count) %></span>
+          <% if list.count > list.shown %>
+            <%= link_to "Show #{[Goals::ListService::STEP, list.count - list.shown].min} more", goals_path(request.query_parameters.merge(limit: list.shown + Goals::ListService::STEP)), class: "wc-pill", data: frame %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="wc-panel wc-none">
+          <h3 class="wc-display">No goal fits</h3>
+          <p>Take a filter off, or widen the minutes.</p>
+          <%= link_to "Clear filters", goals_path, class: "wc-pill", data: frame %>
+        </div>
+      <% end %>
+    </section>
   <% end %>
 </div>

@@ -85,10 +85,29 @@ RSpec.describe "Goals", type: :request do
       expect(response.body).to include("Lionel Messi")
     end
 
+    it "narrows to the minutes picked on the map, the kind of goal and the scorer" do
+      match = create(:match, home_score: 2, away_score: 1, winner_team: nil)
+      early = create(:goal, match:, minute: 3, player: create(:player, name: "Thomas Müller"), score_after_goal_home: 1, score_after_goal_away: 0)
+      winner = create(:goal, match:, minute: 88, score_after_goal_home: 2, score_after_goal_away: 1)
+      match.update!(winner_team: match.home_team)
+
+      get goals_path(from: "1", to: "15")
+      expect(response.body).to include(goal_path(early))
+      expect(response.body).not_to include(goal_path(winner))
+
+      get goals_path(kind: "win")
+      expect(response.body).to include(goal_path(winner)).and include("Winner")
+      expect(response.body).not_to include(goal_path(early))
+
+      get goals_path(q: "muller")
+      expect(response.body).to include(goal_path(early))
+      expect(response.body).not_to include(goal_path(winner))
+    end
+
     it "shows an empty-state message when no goals match" do
       make_goal(minute: 23, goal_type: :penalty)
       get goals_path(type: "free_kick") # exists in enum but no matching goal
-      expect(response.body).to include("No goals match these filters")
+      expect(response.body).to include("No goal fits")
     end
   end
 
