@@ -1,0 +1,28 @@
+<%# Head to head: every World Cup meeting of the two nations, the teams they played as before
+    included. Locals: match, page. %>
+<% meetings = page.meetings %>
+<% home_family = (match.home_team.successor_team || match.home_team).family_ids %>
+<% wins = meetings.map { |game| game.winner_team_id && (home_family.include?(game.winner_team_id) ? :home : :away) } %>
+<section id="meetings" class="wc-wrap wc-sec">
+  <p class="wc-kicker"><%= number_word(meetings.size).capitalize %> World Cup <%= meetings.size == 1 ? "meeting" : "meetings" %></p>
+  <h2 class="wc-display wc-h2"><%= match.home_team.name %> and <%= match.away_team.name %></h2>
+  <% if meetings.size == 1 %>
+    <p class="wc-dek">The first time they met at a World Cup.</p>
+  <% else %>
+    <p class="wc-dek"><%= match.home_team.name %> won <%= wins.count(:home) %>, <%= match.away_team.name %> <%= wins.count(:away) %><%= ", #{pluralize(wins.count(nil), 'draw')}" if wins.include?(nil) %>.</p>
+    <div class="wc-meets">
+      <% meetings.each do |game| %>
+        <% here = game == match %>
+        <% home, away = game.final_score %>
+        <% decider = [game.home_team, game.away_team].find { it.id == game.winner_team_id } %>
+        <%= link_to (here ? "#match" : match_path(game)), class: "wc-meet #{'is-here' if here}" do %>
+          <span class="wc-display wc-meet-year"><%= game.tournament.year %></span>
+          <span class="wc-meet-stage"><%= game.stage_name %></span>
+          <span class="wc-meet-line"><%= game.home_team.flag_emoji %> <%= game.home_team.name %> <%= home %>–<%= away %> <%= game.away_team.name %> <%= game.away_team.flag_emoji %></span>
+          <span class="wc-meet-note"><%= "#{decider.name} won #{[game.home_penalties, game.away_penalties].max}–#{[game.home_penalties, game.away_penalties].min} on penalties" if game.after_penalties? && decider %></span>
+          <span class="wc-meet-tag"><%= here ? "This match" : "Match page →" %></span>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

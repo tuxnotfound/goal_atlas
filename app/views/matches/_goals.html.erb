@@ -1,0 +1,64 @@
+<%# The goals by scorer: a card each, the home side's scorers first, every goal a row with its video.
+    Then the match's own videos. Locals: match, page. %>
+<% cards = page.goals.group_by { [it.player, it.own_goal?] }.sort_by { |(_, _), goals| [goals.first.scoring_team_id == match.home_team_id ? 0 : 1, page.goals.index(goals.first)] } %>
+<% watchable = page.goals.count(&:video_validated?) %>
+<% embed = best_embed(page.videos) %>
+<% if page.goals.any? || page.videos.any? %>
+  <section id="goals" class="wc-wrap wc-sec">
+    <% if page.goals.any? %>
+      <p class="wc-kicker"><%= pluralize(page.goals.size, "goal") %><%= if watchable == page.goals.size then ", every one with video" elsif watchable.positive? then ", #{watchable} with video" end %></p>
+      <h2 class="wc-display wc-h2">The goals</h2>
+      <p class="wc-dek"><%= pluralize(page.goals.size, "goal") %> from <%= pluralize(cards.size, "player") %>.<% cards.select { |_, goals| goals.size >= 3 && !goals.first.own_goal? }.each do |(player, _), goals| %> <%= player.name %> scored <%= goals.size == 3 ? "a hat-trick" : "#{number_word(goals.size)} goals" %>.<% end %></p>
+      <div class="wc-scards">
+        <% cards.each do |(player, own), goals| %>
+          <% team = goals.first.scoring_team_id == match.home_team_id ? match.home_team : match.away_team %>
+          <div class="wc-scard">
+            <%= link_to player_path(player), class: "wc-scard-head" do %>
+              <%= player_face(player, size: "l", class_name: "wc-avatar wc-scard-face") %>
+              <span class="wc-scard-id">
+                <span class="wc-display wc-scard-name"><%= player.name %></span>
+                <span class="wc-scard-team"><%= team.flag_emoji %> <%= team.name %> · <%= pluralize(goals.size, own ? "own goal" : "goal") %></span>
+                <% if !own && goals.size >= 3 %><span class="wc-scard-tag"><%= goals.size == 3 ? "Hat-trick" : "#{goals.size} goals" %></span><% end %>
+              </span>
+            <% end %>
+            <% goals.each do |goal| %>
+              <% video = goal.video_links.find { !it.discarded? && it.is_active? && it.timestamp_validated_at.present? } %>
+              <div class="wc-grow">
+                <%= link_to minute_mark(goal), goal_path(goal), class: "wc-display wc-grow-min", aria: { label: "#{player.name}, #{minute_mark(goal)}: the goal's page" } %>
+                <span class="wc-grow-mid">
+                  <span class="wc-gchips">
+                    <span class="wc-gchip"><%= if goal.penalty? then "Penalty" elsif goal.own_goal? then "Own goal" else "Open play" end %></span>
+                    <% goal.goal_tags.each do |tag| %><span class="wc-gchip"><%= tag.name %></span><% end %>
+                  </span>
+                  <span class="wc-grow-after">Made it <%= goal.score_after_goal_home %>–<%= goal.score_after_goal_away %></span>
+                </span>
+                <span class="wc-grow-acts">
+                  <% if video %>
+                    <%= link_to video_link_url(video), class: "wc-watch", target: "_blank", rel: "noopener", aria: { label: "Watch it on #{video_source_label(video)}#{", #{format_seconds_as_hms(video.starts_at_seconds)} in" if video.starts_at_seconds}" } do %><span class="wc-watch-ic" aria-hidden="true"></span><%= video.starts_at_seconds ? format_seconds_as_hms(video.starts_at_seconds) : "Watch" %><% end %>
+                  <% end %>
+                  <%= link_to "Goal page →", goal_path(goal), class: "wc-grow-more" %>
+                </span>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+    <% if page.videos.any? %>
+      <% if embed && embed[:link].archive_org? %>
+        <div class="wc-panel wc-mvideo">
+          <p class="wc-kicker">The whole match, from the Internet Archive</p>
+          <div class="wc-mvideo-frame"><iframe src="<%= embed[:embed_url] %>" title="<%= match.home_team.name %> v <%= match.away_team.name %>, <%= match.tournament.year %>" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        </div>
+      <% end %>
+      <p class="wc-vids"><span>More of this match:</span>
+        <% seen = Hash.new(0) %>
+        <% page.videos.each do |video| %>
+          <% label = video_source_label(video) %>
+          <% seen[label] += 1 %>
+          <%= link_to video_link_url(video), class: "wc-mvid", target: "_blank", rel: "noopener" do %><span class="wc-watch-ic" aria-hidden="true"></span>Watch on <%= label %><%= " (#{seen[label]})" if seen[label] > 1 %><% end %>
+        <% end %>
+      </p>
+    <% end %>
+  </section>
+<% end %>

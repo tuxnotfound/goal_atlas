@@ -1,0 +1,37 @@
+<%# The banner: the score in the centre circle of a floodlit pitch. Locals: match, page. %>
+<% home, away = match.final_score %>
+<% winner = [match.home_team, match.away_team].compact.find { it.id == match.winner_team_id } %>
+<% total = page.cup_size %>
+<section class="wc-mhero">
+  <span class="wc-pitch-line" aria-hidden="true"></span>
+  <span class="wc-pitch-box is-l" aria-hidden="true"></span>
+  <span class="wc-pitch-box is-r" aria-hidden="true"></span>
+  <span class="wc-pitch-circle" aria-hidden="true"></span>
+  <div class="wc-wrap wc-mhero-in">
+    <p class="wc-kicker wc-mhero-kicker">World Cup <%= match.tournament.year %> · <%= match.stage_name %></p>
+    <h1 class="wc-sr"><%= match.home_label %> <%= page.played? ? "#{home}–#{away}" : "v" %> <%= match.away_label %>, World Cup <%= match.tournament.year %> <%= match.stage_name.downcase %>.<% if match.after_penalties? && winner %> <%= winner.name %> won <%= [match.home_penalties, match.away_penalties].max %>–<%= [match.home_penalties, match.away_penalties].min %> on penalties.<% end %></h1>
+    <div class="wc-mscore" aria-hidden="true">
+      <% if match.home_team %>
+        <%= link_to team_path(match.home_team.successor_team || match.home_team), class: "wc-mside is-home wc-display", tabindex: -1 do %><span><%= match.home_team.name %></span><span class="wc-mside-flag"><%= match.home_team.flag_emoji %></span><% end %>
+      <% else %>
+        <span class="wc-mside is-home wc-display is-tbd"><%= match.home_label %></span>
+      <% end %>
+      <div class="wc-mnums">
+        <% if page.played? %>
+          <div class="wc-mnums-row wc-display"><span class="wc-mnum <%= 'is-win' if winner && winner == match.home_team %>"><%= home %></span><span class="wc-mnum-dash">–</span><span class="wc-mnum <%= 'is-win' if winner && winner == match.away_team %>"><%= away %></span></div>
+          <% if extra_time?(match) %>
+            <p class="wc-mhow">After extra time<% if match.after_penalties? && winner %><b><%= winner.name %> won <%= [match.home_penalties, match.away_penalties].max %>–<%= [match.home_penalties, match.away_penalties].min %> on penalties</b><% end %></p>
+          <% end %>
+        <% else %>
+          <div class="wc-mnums-row wc-display"><span class="wc-mnum-dash">v</span></div>
+        <% end %>
+      </div>
+      <% if match.away_team %>
+        <%= link_to team_path(match.away_team.successor_team || match.away_team), class: "wc-mside is-away wc-display", tabindex: -1 do %><span class="wc-mside-flag"><%= match.away_team.flag_emoji %></span><span><%= match.away_team.name %></span><% end %>
+      <% else %>
+        <span class="wc-mside is-away wc-display is-tbd"><%= match.away_label %></span>
+      <% end %>
+    </div>
+    <p class="wc-mwhere"><%= [match.date.strftime("%A %-d %B %Y"), [match.stadium&.name, match.stadium&.city].compact.join(", ").presence, ("Match #{match.match_number} of #{total}" if match.match_number && total.positive?)].compact.join(" · ") %></p>
+  </div>
+</section>

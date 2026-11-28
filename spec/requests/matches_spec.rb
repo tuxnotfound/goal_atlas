@@ -107,7 +107,7 @@ RSpec.describe "Matches", type: :request do
              notes: "saved by Emiliano Martínez")
 
       get match_path(match)
-      expect(response.body).to include("Penalty shootout")
+      expect(response.body).to include("Penalties").and include("Winning kick")
       expect(response.body).to include("saved by Emiliano Martínez")
     end
 
