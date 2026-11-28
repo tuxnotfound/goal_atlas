@@ -70,5 +70,10 @@ Rails.application.routes.draw do
   get "wall/:filename", to: "wall_sprites#show", as: :wall_sprite,
       constraints: { filename: /(?:wall|edition-\d{4}|stars-\d{4})-[a-f0-9]+\.webp/ }
 
+  # Small faces cut from the stylized portraits, for pages that list many players.
+  # FacesController#show cuts one on first request; Faces::CutService re-validates the name.
+  get "faces/:size/:filename", to: "faces#show", as: :face, format: false,
+      constraints: { size: /[sl]/, filename: /[a-z0-9][a-z0-9\-_]*\.webp/ }
+
   root "home#show"
 end
