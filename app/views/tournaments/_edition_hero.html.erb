@@ -1,0 +1,41 @@
+<%# The banner: the champion over a wall of this World Cup's scorers, with the trophy. A World
+    Cup with few portraits gets no wall rather than a sparse one. %>
+<% sheet = page.wall&.scorers %>
+<% faces = sheet ? sheet.tiles.filter_map { |slug, index| [page.scorers[slug], index] if page.scorers[slug] } : [] %>
+<% hero = page.hero %>
+<% champion = tournament.winner_team %>
+<section class="wc-hero">
+  <% if faces.size >= 24 %>
+    <div class="wc-wall">
+      <% faces.each do |player, index| %>
+        <% goals = page.goal_counts[player].to_i %>
+        <%= link_to "", player_path(player), class: "wc-face", tabindex: -1, style: sprite_style(sheet, index),
+                    title: "#{player.name}#{", #{pluralize(goals, 'goal')}" if goals.positive?}", aria: { label: player.name } %>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="wc-shade" aria-hidden="true"></div>
+  <div class="wc-trophy" aria-hidden="true">
+    <span class="wc-trophy-pool"></span>
+    <span class="wc-trophy-glow"></span>
+    <%= image_tag "/hero_trophy.png", alt: "", class: "wc-trophy-img" %>
+  </div>
+  <div class="wc-wrap wc-hero-text">
+    <p class="wc-kicker">World Cup <%= tournament.year %> · <%= tournament.host_countries.join(", ") %> · <%= edition_dates(tournament) %></p>
+    <% if champion %>
+      <p class="wc-hero-label">Champions</p>
+      <h1 class="wc-display wc-hero-title"><span class="wc-hero-flag"><%= champion.flag_emoji %></span><span><%= champion.name %></span></h1>
+    <% else %>
+      <h1 class="wc-display wc-hero-title"><span><%= tournament.name %></span></h1>
+    <% end %>
+    <% if hero.dek.present? %><p class="wc-hero-dek"><%= hero.dek %></p><% end %>
+    <dl class="wc-numbers">
+      <% [[hero.teams, "teams"], [hero.matches, "matches"], [hero.goals, "goals"], [hero.scorers, "scorers"]].each do |value, label| %>
+        <div><dt><%= label %></dt><dd class="wc-display"><%= value %></dd></div>
+      <% end %>
+    </dl>
+    <% if faces.size >= 24 %>
+      <p class="wc-hero-note">Behind: <%= faces.size == hero.scorers ? "all #{hero.scorers}" : "#{faces.size} of the #{hero.scorers}" %> players who scored at this World Cup. Point at one for the name.</p>
+    <% end %>
+  </div>
+</section>

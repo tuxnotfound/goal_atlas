@@ -30,6 +30,7 @@ class VideoLink < ApplicationRecord
   validate :end_after_start
 
   scope :active, -> { where(is_active: true) }
+  scope :validated, -> { where.not(timestamp_validated_at: nil) }
   scope :embeddable, -> { where(embed_allowed: true) }
 
   private

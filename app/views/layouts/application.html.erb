@@ -29,6 +29,7 @@
       <%= render "shared/structured_data/site" %>
     <% end %>
 
+    <%= preload_link_tag "inter-latin-wght-normal.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
     <%= yield :head %>
 
     <link rel="icon" href="/icon.png" type="image/png">

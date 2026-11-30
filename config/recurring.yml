@@ -28,3 +28,8 @@ production:
     class: WallBuildJob
     queue: default
     schedule: at 3:40am every day
+
+  nightly_edition_walls_build:
+    class: EditionWallsBuildJob
+    queue: default
+    schedule: at 3:50am every day

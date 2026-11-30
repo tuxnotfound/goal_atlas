@@ -18,6 +18,16 @@ RSpec.describe "Wall sprites", type: :request do
     expect(response.headers["Cache-Control"]).to include("public").and include("max-age=#{1.year.to_i}")
   end
 
+  it "serves a World Cup page's sprite from the editions folder" do
+    root.join("editions").mkpath
+    root.join("editions", "edition-2022-0123456789ab.webp").binwrite("RIFF\x04\x00\x00\x00WEBP")
+
+    get "/wall/edition-2022-0123456789ab.webp"
+
+    expect(response).to have_http_status(:ok)
+    expect(response.media_type).to eq("image/webp")
+  end
+
   it "404s when no sprite has that name" do
     get "/wall/wall-ffffffffffff.webp"
 

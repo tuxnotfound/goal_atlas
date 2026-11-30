@@ -12,7 +12,10 @@ module VideoLinksHelper
     ([A-Za-z0-9_-]{11})
   }x.freeze
 
+  # Where the video plays. A YouTube link says YouTube whoever posted it.
   def video_source_label(link)
+    return "YouTube" if youtube_video_id(link.url)
+
     SOURCE_LABELS[link.source] || "Watch"
   end
 

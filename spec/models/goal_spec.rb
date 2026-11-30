@@ -100,6 +100,30 @@ RSpec.describe Goal, type: :model do
     end
   end
 
+  describe "the goal that won the match" do
+    let(:match) do
+      create(:match, home_score: 2, away_score: 1, winner_team: nil).tap { it.update!(winner_team: it.home_team) }
+    end
+
+    it "is the one that put the winners one ahead of what the losers finished on" do
+      first = create(:goal, match:, minute: 10, score_after_goal_home: 1, score_after_goal_away: 0)
+      equaliser = create(:goal, match:, minute: 20, scoring_team: match.away_team, score_after_goal_home: 1, score_after_goal_away: 1)
+      second = create(:goal, match:, minute: 80, score_after_goal_home: 2, score_after_goal_away: 1)
+
+      expect(Goal.winners).to eq([second])
+      expect([first, equaliser, second].map(&:winner?)).to eq([false, false, true])
+      expect(second.score_before).to eq([1, 1])
+    end
+
+    it "does not exist when the match was won on penalties" do
+      match.update!(result_type: :after_penalties, home_score: 1, away_score: 1)
+      goal = create(:goal, match:, score_after_goal_home: 1, score_after_goal_away: 0)
+
+      expect(Goal.winners).to be_empty
+      expect(goal.winner?).to be(false)
+    end
+  end
+
   describe "enums" do
     it "exposes period values" do
       expect(Goal.periods.keys).to contain_exactly(

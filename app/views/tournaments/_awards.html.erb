@@ -1,0 +1,51 @@
+<%# The awards: the best players' and the top scorers' podiums, first in the middle and
+    tallest, then the awards with one winner each. Faces come from the World Cup's stars sprite. %>
+<section id="awards" class="wc-wrap wc-section">
+  <p class="wc-kicker"><%= awards_kicker(awards) %></p>
+  <h2 class="wc-display wc-h2">Awards</h2>
+  <% if awards.dek.present? %><p class="wc-dek"><%= awards.dek %></p><% end %>
+  <div class="wc-aw-grid<%= ' is-single' unless awards.ball && awards.boot %>">
+    <% [awards.ball, awards.boot].compact.each do |podium| %>
+      <div class="wc-aw-block">
+        <h3 class="wc-display wc-aw-h"><%= podium.title %></h3>
+        <p class="wc-aw-sub"><%= podium.subtitle %></p>
+        <div class="wc-podium">
+          <% podium.steps.each do |step| %>
+            <% shown = step.players.first(step.place == 1 ? 4 : 3) %>
+            <div class="wc-pd wc-pd-<%= step.place %><%= ' is-shared' if shown.many? %>">
+              <div class="wc-pd-people">
+                <% shown.each do |player| %>
+                  <%= link_to player_path(player), class: "wc-pd-person" do %>
+                    <%= sprite_face(sheet, player, "wc-pd-face") %>
+                    <span class="wc-display wc-pd-name"><%= player.name %></span>
+                    <span class="wc-pd-team"><%= player.nationality_team&.flag_emoji %> <%= player.nationality_team&.name %></span>
+                    <% if (tag = step.tags[player.id]) %><span class="wc-pd-tag"><%= tag %></span><% end %>
+                  <% end %>
+                <% end %>
+              </div>
+              <% if step.players.size > shown.size %><p class="wc-pd-more">and <%= step.players.size - shown.size %> more</p><% end %>
+              <%# A step carries what earned it: the goals, or the award's name. No 1, 2, 3. %>
+              <div class="wc-pd-step<%= ' is-plain' unless step.number %>">
+                <span class="wc-sr"><%= %w[First Second Third][step.place - 1] %>: <%= [step.number, step.caption].compact.join(" ") %></span>
+                <% if step.number %><span class="wc-display wc-pd-rank" aria-hidden="true"><%= step.number %></span><% end %>
+                <span class="wc-pd-cap" aria-hidden="true"><%= step.caption %></span>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        <p class="wc-aw-foot"><%= podium.foot %></p>
+      </div>
+    <% end %>
+    <% awards.singles.each do |single| %>
+      <%= link_to player_path(single.player), class: "wc-aw-card" do %>
+        <%= sprite_face(sheet, single.player, "wc-aw-card-face") %>
+        <span class="wc-aw-card-body">
+          <span class="wc-aw-card-award"><%= single.award %></span>
+          <span class="wc-display wc-aw-card-name"><%= single.player.name %></span>
+          <span class="wc-aw-card-team"><%= single.player.nationality_team&.flag_emoji %> <%= single.player.nationality_team&.name %></span>
+          <span class="wc-aw-card-link">Player page →</span>
+        </span>
+      <% end %>
+    <% end %>
+  </div>
+</section>

@@ -1,0 +1,70 @@
+<%# The banner: who scored, when, and what it did, on the left; the video inside a goal mouth on the
+    right, then the other links to it and the match's own videos. Locals: goal, page, did. %>
+<% match = page.match %>
+<% player = goal.player %>
+<% own_side = goal.own_goal? ? goal.opponent_team : goal.scoring_team %>
+<% other_side = goal.own_goal? ? goal.scoring_team : goal.opponent_team %>
+<% video = page.video %>
+<section class="wc-gp-hero">
+  <div class="wc-wrap wc-gp-hero-in">
+    <div class="wc-gp-lead">
+      <p class="wc-kicker">World Cup <%= match.tournament.year %> · <%= match.stage_name %> · <%= match.home_team.name %> <span class="wc-nb"><%= match.final_score.join("–") %></span> <%= match.away_team.name %></p>
+      <h1 class="wc-sr"><%= player.name %>, <%= minute_mark(goal) %><%= ", own goal" if goal.own_goal? %>: <%= match.home_team.name %> against <%= match.away_team.name %>, World Cup <%= match.tournament.year %> <%= stage_in_sentence(match) %></h1>
+      <div class="wc-gp-who">
+        <%= link_to player_path(player), class: "wc-gp-facelink", aria: { label: player.name } do %><%= player_face(player, size: "l", class_name: "wc-avatar wc-gp-face") %><% end %>
+        <div class="wc-gp-who-text">
+          <p class="wc-display wc-gp-min <%= 'is-long' if goal.stoppage_time %>" aria-hidden="true"><%= minute_mark(goal) %></p>
+          <p class="wc-display wc-gp-name"><%= link_to player.name, player_path(player) %></p>
+          <p class="wc-gp-team">
+            <%= link_to "#{own_side.flag_emoji} #{own_side.name}", team_path(own_side.successor_team || own_side) %>
+            <span><%= goal.own_goal? ? "own goal, credited to" : "against" %></span>
+            <%= link_to "#{other_side.flag_emoji} #{other_side.name}", team_path(other_side.successor_team || other_side) %>
+          </p>
+        </div>
+      </div>
+      <div class="wc-gp-chips">
+        <% goal_chips(goal).each_with_index do |chip, index| %><span class="wc-gp-chip <%= 'is-og' if index.zero? && goal.own_goal? %>"><%= chip %></span><% end %>
+      </div>
+      <p class="wc-display wc-gp-did"><%= did %></p>
+      <p class="wc-gp-did-sub"><%= goal_line_said(goal) %></p>
+      <dl class="wc-gp-nums">
+        <% goal_numbers(page).each do |value, label| %><div><dt><%= label %></dt><dd class="wc-display"><%= value %></dd></div><% end %>
+      </dl>
+    </div>
+
+    <div class="wc-gp-mouth">
+      <% if video %>
+        <% at = format_seconds_as_hms(video.starts_at_seconds) %>
+        <%= link_to video_link_url(video), class: "wc-gp-frame", target: "_blank", rel: "noopener",
+                                           aria: { label: "Watch #{player.name}’s goal on #{video_source_label(video)}#{", #{at} into the video" if at}" } do %>
+          <span class="wc-gp-net" aria-hidden="true"></span>
+          <span class="wc-gp-play" aria-hidden="true"></span>
+          <span class="wc-display wc-gp-ftitle">Watch the goal</span>
+          <span class="wc-gp-fsub"><%= goal_video_said(video) %></span>
+        <% end %>
+      <% else %>
+        <div class="wc-gp-frame is-empty">
+          <span class="wc-gp-net" aria-hidden="true"></span>
+          <span class="wc-gp-ball" aria-hidden="true">⚽</span>
+          <span class="wc-display wc-gp-ftitle">No video yet</span>
+          <span class="wc-gp-fsub"><%= page.more_videos.any? ? "We have not checked a video of this goal yet." : "We have no video of this goal to link to." %></span>
+        </div>
+      <% end %>
+      <div class="wc-gp-ground" aria-hidden="true"></div>
+      <% if page.more_videos.any? || page.match_videos.any? %>
+        <p class="wc-gp-more">
+          <% if page.more_videos.any? %>
+            <span><%= video ? "Also on" : "Not checked yet" %></span>
+            <% page.more_videos.each do |link| %><%= link_to "#{video_source_label(link)} →", video_link_url(link), class: "wc-gp-vid", target: "_blank", rel: "noopener" %><% end %>
+          <% end %>
+          <% if page.match_videos.any? %>
+            <span>The whole match</span>
+            <% match_video_chips(page.match_videos).each do |link, words, said| %>
+              <%= link_to video_link_url(link), class: "wc-gp-vid", target: "_blank", rel: "noopener", aria: { label: said } do %><span class="wc-watch-ic" aria-hidden="true"></span><%= words %><% end %>
+            <% end %>
+          <% end %>
+        </p>
+      <% end %>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,30 @@
+<%# One World Cup on the index: year, hosts, champion, goals, top scorers, and how many of its
+    goals you can watch here. %>
+<% tournament = edition.tournament %>
+<% champion = tournament.winner_team %>
+<% video = video_mark(edition) %>
+<% scorers = top_scorers_label(edition) %>
+<%= link_to tournament_path(tournament), class: "wc-band", data: { champions_target: "row", team: (champion&.successor_team || champion)&.id },
+      aria: { label: ["#{tournament.year}, #{tournament.host_countries.join(', ')}.", ("#{champion.name} were champions." if champion),
+                      "#{pluralize(edition.goals, 'goal')}.", ("Top scorer: #{scorers}." if scorers.present?), "#{video[:tip]}."].compact.join(" ") } do %>
+  <span class="wc-band-year">
+    <span class="wc-display wc-yr"><%= tournament.year %></span>
+    <span class="wc-no">Nº <%= number %></span>
+  </span>
+  <span class="wc-band-main">
+    <span class="wc-where"><%= tournament.host_countries.join(", ") %> · <%= edition_dates(tournament) %></span>
+    <% if champion %>
+      <span class="wc-display wc-cname"><span class="wc-cflag"><%= champion.flag_emoji %></span><span><%= champion.name %></span></span>
+    <% end %>
+  </span>
+  <span class="wc-facts">
+    <span class="wc-fact"><span class="wc-fk">Goals</span><span class="wc-display wc-fnum"><%= edition.goals %></span></span>
+    <span class="wc-fact"><span class="wc-fk">Top scorer</span><span class="wc-fv"><%= scorers %></span></span>
+    <span class="wc-fact wc-fact-vid">
+      <span class="wc-fk">Video</span>
+      <span class="wc-vid <%= video[:cls] %>" style="--p: <%= video[:pct] %>" title="<%= video[:tip] %>">
+        <span class="wc-vid-ic" aria-hidden="true"></span><span class="wc-fv"><%= video[:label] %></span>
+      </span>
+    </span>
+  </span>
+<% end %>

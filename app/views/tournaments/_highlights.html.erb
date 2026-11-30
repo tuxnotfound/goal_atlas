@@ -1,0 +1,21 @@
+<%# Highlights: goals and matches picked from the archive, each a link to its page. %>
+<section id="highlights" class="wc-wrap wc-section wc-section-last">
+  <p class="wc-kicker">Where to start</p>
+  <h2 class="wc-display wc-h2">Highlights</h2>
+  <div class="wc-hl-grid">
+    <% highlights.each do |card| %>
+      <%= link_to card.goal ? goal_path(card.goal) : match_path(card.match), class: "wc-hl" do %>
+        <% if card.player %>
+          <%= sprite_face(sheet, card.player, "wc-hl-face") %>
+        <% else %>
+          <span class="wc-hl-face wc-hl-flags"><%= card.match.home_team&.flag_emoji %> <%= card.match.away_team&.flag_emoji %></span>
+        <% end %>
+        <span class="wc-hl-body">
+          <span class="wc-hl-kicker"><%= card.kicker %></span>
+          <span class="wc-display wc-hl-title"><%= card.title %></span>
+          <span class="wc-hl-detail"><%= card.detail %></span>
+        </span>
+      <% end %>
+    <% end %>
+  </div>
+</section>

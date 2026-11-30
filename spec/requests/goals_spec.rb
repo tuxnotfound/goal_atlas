@@ -85,10 +85,29 @@ RSpec.describe "Goals", type: :request do
       expect(response.body).to include("Lionel Messi")
     end
 
+    it "narrows to the minutes picked on the map, the kind of goal and the scorer" do
+      match = create(:match, home_score: 2, away_score: 1, winner_team: nil)
+      early = create(:goal, match:, minute: 3, player: create(:player, name: "Thomas Müller"), score_after_goal_home: 1, score_after_goal_away: 0)
+      winner = create(:goal, match:, minute: 88, score_after_goal_home: 2, score_after_goal_away: 1)
+      match.update!(winner_team: match.home_team)
+
+      get goals_path(from: "1", to: "15")
+      expect(response.body).to include(goal_path(early))
+      expect(response.body).not_to include(goal_path(winner))
+
+      get goals_path(kind: "win")
+      expect(response.body).to include(goal_path(winner)).and include("Winner")
+      expect(response.body).not_to include(goal_path(early))
+
+      get goals_path(q: "muller")
+      expect(response.body).to include(goal_path(early))
+      expect(response.body).not_to include(goal_path(winner))
+    end
+
     it "shows an empty-state message when no goals match" do
       make_goal(minute: 23, goal_type: :penalty)
       get goals_path(type: "free_kick") # exists in enum but no matching goal
-      expect(response.body).to include("No goals match these filters")
+      expect(response.body).to include("No goal fits")
     end
   end
 
@@ -143,11 +162,9 @@ RSpec.describe "Goals", type: :request do
       it "labels the goal page as an own goal and names the scorer's real team" do
         get goal_path(own_goal)
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("Own Goal")
         # Scorer's actual side and the credited side are both named explicitly.
-        expect(response.body).to include("Own goal by")
-        expect(response.body).to include(match.away_team.name) # scorer's real team
-        expect(response.body).to include("credited to")
+        expect(response.body).to include("Own goal by Hugo Lloris of #{match.away_team.name}. It counts for #{match.home_team.name}.")
+        expect(response.body).to include("own goal, credited to")
       end
 
       it "marks the own goal in the match score rows with an OG badge" do
@@ -163,8 +180,7 @@ RSpec.describe "Goals", type: :request do
         create(:goal_tagging, goal: goal, goal_tag: long_range)
 
         get goal_path(goal)
-        expect(response.body).to include("Long Range")
-        expect(response.body).to include("rounded-full")
+        expect(response.body).to include(">Long Range</span>")
       end
 
       it "renders no tag chip block when there are no tags" do
@@ -174,16 +190,24 @@ RSpec.describe "Goals", type: :request do
     end
 
     context "video links" do
-      it "renders Watch buttons when active video links exist" do
+      it "opens a video whose start was checked at the goal" do
         goal.video_links.create!(
-          source: :youtube_official, url: "https://www.youtube.com/watch?v=abc123",
-          confidence: :verified, embed_allowed: false, is_active: true
+          source: :youtube_official, url: "https://www.youtube.com/watch?v=abc123abc12",
+          starts_at_seconds: 132, timestamp_validated_at: Time.current, is_active: true
         )
 
         get goal_path(goal)
-        expect(response.body).to include("Watch")
-        expect(response.body).to include("YouTube")
-        expect(response.body).to include("https://www.youtube.com/watch?v=abc123")
+        expect(response.body).to include("Watch the goal").and include("Opens on YouTube at 2:12")
+        expect(response.body).to include("https://www.youtube.com/watch?v=abc123abc12&amp;t=132")
+      end
+
+      it "links a video whose start nobody checked, without promising the goal" do
+        goal.video_links.create!(source: :youtube_official, url: "https://www.youtube.com/watch?v=abc123abc12", is_active: true)
+
+        get goal_path(goal)
+        expect(response.body).to include("No video yet").and include("Not checked yet")
+        expect(response.body).to include("https://www.youtube.com/watch?v=abc123abc12")
+        expect(response.body).not_to include("Watch the goal")
       end
 
       it "skips inactive and discarded video links" do
@@ -194,27 +218,19 @@ RSpec.describe "Goals", type: :request do
         get goal_path(goal)
         expect(response.body).not_to include("v=inactive")
         expect(response.body).not_to include("v=gone")
-      end
-
-      it "appends ?t= to YouTube URLs when starts_at_seconds is set" do
-        goal.video_links.create!(
-          source: :youtube_official, url: "https://www.youtube.com/watch?v=abc123",
-          starts_at_seconds: 132, is_active: true
-        )
-
-        get goal_path(goal)
-        expect(response.body).to include("https://www.youtube.com/watch?v=abc123&amp;t=132")
+        expect(response.body).to include("We have no video of this goal to link to.")
       end
 
       it "does not append ?t= to non-YouTube URLs" do
         goal.video_links.create!(
           source: :fifa_plus, url: "https://www.fifa.com/fifaplus/clip/123",
-          starts_at_seconds: 132, is_active: true
+          starts_at_seconds: 132, timestamp_validated_at: Time.current, is_active: true
         )
 
         get goal_path(goal)
         expect(response.body).to include("https://www.fifa.com/fifaplus/clip/123")
         expect(response.body).not_to include("clip/123?t=")
+        expect(response.body).to include("On FIFA+, 2:12 in")
       end
     end
 

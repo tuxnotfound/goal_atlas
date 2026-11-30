@@ -1,164 +1,135 @@
-<% seo_for title: @query.present? ? "Search: #{@query}" : "Search",
-           description: "Search teams, players, and tournaments across every FIFA World Cup.",
+<% seo_for title: @search.q.present? ? "Search: #{@search.q}" : "Search",
+           description: "Search teams, players, World Cups and stadiums across every FIFA World Cup.",
            noindex: true %>
+<% content_for :main_class, "grow flex flex-col" %>
+<% content_for :head do %>
+  <%= preload_link_tag "fraunces-latin-opsz-normal.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
+<% end %>
+<% search = @search %>
+<% facts = search.facts %>
+<% frame = { turbo_frame: "search", turbo_action: "advance" } %>
 
-<div class="max-w-6xl mx-auto">
+<div class="wc-page grow">
+  <%= turbo_frame_tag "search", target: "_top", data: { controller: "frame-focus", action: "turbo:before-frame-render->frame-focus#keep turbo:frame-render->frame-focus#restore" } do %>
+    <section class="wc-lh wc-sh">
+      <div class="wc-wrap wc-sh-in">
+        <p class="wc-kicker">Search the archive</p>
+        <h1 class="wc-sr">Search</h1>
+        <%= form_with url: search_path, method: :get, class: "wc-sh-form", data: { controller: "auto-submit", **frame } do %>
+          <div class="wc-sh-box">
+            <i class="wc-sh-glass" aria-hidden="true"></i>
+            <input class="wc-sh-q" type="search" name="q" value="<%= search.q %>" aria-label="Search teams, players, World Cups and stadiums"
+                   placeholder="A player, a nation, a year, a stadium" autocomplete="off" data-action="input->auto-submit#later" <%= "autofocus" if search.q.blank? %>>
+            <% if search.q.present? %><%= link_to search_path, class: "wc-sh-x", data: frame do %><i aria-hidden="true"></i><span class="wc-sr">Clear the search</span><% end %><% end %>
+          </div>
+        <% end %>
+        <p class="wc-sh-said" role="status"><%= search_said(search) %></p>
+        <% if search.found? %>
+          <nav class="wc-sh-kinds" aria-label="Show one kind">
+            <% search_kinds(search).each do |label, count, only| %>
+              <%= link_to search_path(q: search.q, only:), class: "wc-chip #{'is-on' if search.kind == only}", aria: { current: (search.kind == only ? "true" : nil) }, data: frame do %><span><%= label %></span><small><%= number_with_delimiter(count) %></small><% end %>
+            <% end %>
+          </nav>
+        <% end %>
+      </div>
+    </section>
 
-  <header class="mb-8 text-center">
-    <h1 class="font-serif text-4xl font-bold text-[#f0c870]">
-      <% if @query.present? %>
-        Results for &ldquo;<%= @query %>&rdquo;
-      <% else %>
-        Search
-      <% end %>
-    </h1>
-    <% if @query.present? && !@results.empty? %>
-      <p class="text-[10px] uppercase tracking-[0.3em] text-[#c89942] font-semibold mt-2">
-        <%= pluralize(@results.total, "match") %> across the archive
-      </p>
-    <% end %>
-  </header>
+    <% if search.found? %>
+      <div class="wc-wrap wc-sr-stack wc-sec-last">
+        <% if search.top %><%= render "search/top", search:, facts:, top: search.top %><% end %>
 
-  <% if @query.blank? %>
-    <div class="rounded border border-[#c89942]/60 shadow-md shadow-black/20 p-6 text-sm text-[#1c5c3f] max-w-2xl mx-auto"
-         style="background:#fdf6dc;">
-      Type a team, player, tournament, match-up, or stadium name into the search bar above.
-      Fuzzy matching is on, so partial spellings work: <em class="text-[#0a3520]">&ldquo;maradon&rdquo;</em> finds Maradona,
-      <em class="text-[#0a3520]">&ldquo;qatar&rdquo;</em> finds the 2022 World Cup.
-    </div>
+        <% if search.top&.kind == "players" && facts.top_goals.any? %>
+          <section aria-labelledby="s-goals">
+            <header class="wc-sr-head"><h2 class="wc-display wc-h2" id="s-goals">Goals by <%= search.top.record.name %></h2><p class="wc-sr-n"><%= pluralize(facts.top_goal_count, "goal") %></p></header>
+            <ol class="wc-rows"><%= render partial: "goals/row", collection: facts.top_goals, as: :goal %></ol>
+            <% if facts.top_goal_count > facts.top_goals.size %><p class="wc-sr-more"><%= link_to "All #{facts.top_goal_count} goals →", goals_path(q: search.top.record.name), class: "wc-pill" %></p><% end %>
+          </section>
+        <% end %>
 
-  <% elsif @results.too_short? %>
-    <div class="rounded border border-[#c89942]/60 shadow-md shadow-black/20 p-4 text-sm text-[#1c5c3f] text-center max-w-2xl mx-auto"
-         style="background:#fdf6dc;">
-      Please enter at least two characters.
-    </div>
+        <% if search_show?(search, "teams") && !(search.top&.kind == "teams" && search.teams.one?) %>
+          <section aria-labelledby="s-teams">
+            <header class="wc-sr-head"><h2 class="wc-display wc-h2" id="s-teams">Teams</h2><p class="wc-sr-n"><%= search_count(search, "teams", "team") %></p></header>
+            <div class="wc-rcards <%= search_card_grid(search.teams.first(6).size) %>">
+              <% search.teams.first(6).each do |team| %>
+                <%= link_to team_path(team.successor_team || team), class: "wc-card" do %>
+                  <span class="wc-card-flag" aria-hidden="true"><%= team.flag_emoji %></span>
+                  <span class="wc-card-text"><span class="wc-card-name"><%= team.name %></span><span class="wc-card-sub"><%= nation_card_line(team, facts) %></span></span>
+                <% end %>
+              <% end %>
+            </div>
+          </section>
+        <% end %>
 
-  <% elsif @results.empty? %>
-    <div class="rounded border border-[#c89942]/60 shadow-md shadow-black/20 p-6 text-sm text-[#1c5c3f] text-center max-w-2xl mx-auto"
-         style="background:#fdf6dc;">
-      No results found for <strong class="text-[#0a3520]"><%= @query %></strong>. Check spelling, or try a partial name.
-    </div>
+        <% if search_show?(search, "players") && !(search.top&.kind == "players" && search.counts["players"] == 1) %>
+          <section aria-labelledby="s-players">
+            <header class="wc-sr-head"><h2 class="wc-display wc-h2" id="s-players">Players</h2><p class="wc-sr-n"><%= search_count(search, "players", "player") %></p></header>
+            <div class="wc-rcards <%= search_card_grid(search.players.size) %>">
+              <% search.players.each do |player| %>
+                <%= link_to player_path(player), class: "wc-card" do %>
+                  <%= player_face(player, class_name: "wc-avatar wc-card-face") %>
+                  <span class="wc-card-text"><span class="wc-card-name"><%= player.name %></span><span class="wc-card-sub"><%= player_card_line(player) %></span><span class="wc-card-sub is-dim"><%= player_card_numbers(player, facts) %></span></span>
+                <% end %>
+              <% end %>
+            </div>
+          </section>
+        <% end %>
 
-  <% else %>
-    <% if @results.teams.any? %>
-      <section class="mb-10">
-        <h2 class="font-serif text-xl text-[#f0c870] mb-4 text-center">
-          Teams <span class="text-[#c89942]/70 text-base font-normal">· <%= @results.teams.size %></span>
-        </h2>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          <% @results.teams.each do |team| %>
-            <%= link_to team_path(team),
-                        class: "flex items-center gap-3 rounded border border-[#c89942]/60 shadow-md shadow-black/15 hover:border-[#f0c870] hover:shadow-lg transition px-3 py-2.5",
-                        style: "background:#fdf6dc;" do %>
-              <span class="text-3xl leading-none shrink-0"><%= team.flag_emoji %></span>
-              <span class="min-w-0">
-                <span class="block font-serif font-bold text-[#0a3520] truncate"><%= team.name %></span>
-                <% if team.fifa_code.present? %>
-                  <span class="block text-[10px] uppercase tracking-[0.25em] text-[#c89942] font-semibold">
-                    <%= team.fifa_code %>
+        <% if search_show?(search, "cups") && !(search.top&.kind == "cups" && search.cups.one?) %>
+          <section aria-labelledby="s-cups">
+            <header class="wc-sr-head"><h2 class="wc-display wc-h2" id="s-cups">World Cups</h2><p class="wc-sr-n"><%= search_count(search, "cups", "World Cup") %></p></header>
+            <div class="wc-rcards <%= search_card_grid(search.cups.first(6).size) %>">
+              <% search.cups.first(6).each do |cup| %>
+                <% played, scored = facts.cup_facts[cup.id] %>
+                <%= link_to tournament_path(cup), class: "wc-card" do %>
+                  <span class="wc-display wc-card-year"><%= cup.year %></span>
+                  <span class="wc-card-text">
+                    <span class="wc-card-name"><%= cup.host_countries.to_sentence(last_word_connector: " and ") %></span>
+                    <% if cup.winner_team %><span class="wc-card-sub">Won by <%= cup.winner_team.flag_emoji %> <%= cup.winner_team.name %></span><% end %>
+                    <% if played %><span class="wc-card-sub is-dim"><%= pluralize(played, "match", plural: "matches") %> · <%= pluralize(scored, "goal") %></span><% end %>
                   </span>
                 <% end %>
-              </span>
-            <% end %>
-          <% end %>
-        </div>
-      </section>
-    <% end %>
-
-    <% if @results.matches.any? %>
-      <section class="mb-10">
-        <h2 class="font-serif text-xl text-[#f0c870] mb-4 text-center">
-          Matches <span class="text-[#c89942]/70 text-base font-normal">· <%= @results.matches.size %></span>
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <% @results.matches.each do |match| %>
-            <%= render "matches/card", match: match %>
-          <% end %>
-        </div>
-      </section>
-    <% end %>
-
-    <% if @results.tournaments.any? %>
-      <section class="mb-10">
-        <h2 class="font-serif text-xl text-[#f0c870] mb-4 text-center">
-          Tournaments <span class="text-[#c89942]/70 text-base font-normal">· <%= @results.tournaments.size %></span>
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <% @results.tournaments.each do |t| %>
-            <%= link_to tournament_path(t),
-                        class: "block rounded border border-[#c89942]/60 shadow-md shadow-black/15 hover:border-[#f0c870] hover:shadow-lg transition overflow-hidden",
-                        style: "background:#fdf6dc;" do %>
-              <div class="px-4 py-3">
-                <div class="flex items-baseline justify-between gap-2 mb-1">
-                  <span class="font-serif font-bold text-[#0a3520] text-2xl tabular-nums leading-none">
-                    <%= t.year %>
-                  </span>
-                  <% if t.winner_team %>
-                    <span class="flex items-center gap-1 text-[10px] uppercase tracking-[0.25em] text-[#c89942] font-bold shrink-0">
-                      <span class="text-[#c89942]">★</span>
-                      <span class="text-base leading-none"><%= t.winner_team.flag_emoji %></span>
-                    </span>
-                  <% end %>
-                </div>
-                <div class="text-[10px] uppercase tracking-[0.25em] text-[#c89942]/85 font-semibold truncate">
-                  <%= t.host_countries.join(" · ") %>
-                </div>
-              </div>
-            <% end %>
-          <% end %>
-        </div>
-      </section>
-    <% end %>
-
-    <% if @results.players.any? %>
-      <section class="mb-10">
-        <h2 class="font-serif text-xl text-[#f0c870] mb-4 text-center">
-          Players <span class="text-[#c89942]/70 text-base font-normal">· <%= @results.players.size %></span>
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <% @results.players.each do |player| %>
-            <%= link_to player_path(player),
-                        class: "flex items-center gap-3 rounded border border-[#c89942]/60 shadow-md shadow-black/15 hover:border-[#f0c870] hover:shadow-lg transition px-3 py-2.5",
-                        style: "background:#fdf6dc;" do %>
-              <div class="ring-2 ring-[#c89942]/60 rounded-md overflow-hidden shrink-0" style="width:48px;">
-                <%= render "players/avatar", player: player, size: 48, height: 64, radius: "0" %>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="font-serif font-bold text-[#0a3520] truncate"><%= player.name %></div>
-                <div class="text-[10px] uppercase tracking-[0.25em] text-[#c89942] font-semibold mt-0.5 flex items-center gap-1.5 truncate">
-                  <% if player.nationality_team %>
-                    <span class="text-sm leading-none"><%= player.nationality_team.flag_emoji %></span>
-                    <span><%= player.nationality_team.name %></span>
-                  <% end %>
-                  <% if player.position %>
-                    <span class="text-[#c89942]/60">·</span>
-                    <span><%= player.position.humanize %></span>
-                  <% end %>
-                </div>
-              </div>
-            <% end %>
-          <% end %>
-        </div>
-      </section>
-    <% end %>
-
-    <% if @results.stadiums.any? %>
-      <section class="mb-10">
-        <h2 class="font-serif text-xl text-[#f0c870] mb-4 text-center">
-          Stadiums <span class="text-[#c89942]/70 text-base font-normal">· <%= @results.stadiums.size %></span>
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <% @results.stadiums.each do |stadium| %>
-            <div class="rounded border border-[#c89942]/60 shadow-md shadow-black/15 px-4 py-3"
-                 style="background:#fdf6dc;">
-              <div class="font-serif font-bold text-[#0a3520] truncate"><%= stadium.name %></div>
-              <div class="text-[10px] uppercase tracking-[0.25em] text-[#c89942] font-semibold mt-1 truncate">
-                <%= [stadium.city, stadium.country].compact.join(" · ") %>
-              </div>
+              <% end %>
             </div>
-          <% end %>
-        </div>
-      </section>
+          </section>
+        <% end %>
+
+        <% if search_show?(search, "matches") %>
+          <section aria-labelledby="s-matches">
+            <header class="wc-sr-head"><h2 class="wc-display wc-h2" id="s-matches">Matches</h2><p class="wc-sr-n"><%= search_matches_count(search) %></p></header>
+            <%= render "matches/key" %>
+            <ol class="wc-rows wc-sr-rows"><%= render partial: "matches/row", collection: search.matches, as: :match, locals: { flat: true, family: nil } %></ol>
+            <% if search.counts["matches"] > search.matches.size %>
+              <% teams = search.teams.map { it.successor_team || it }.uniq %>
+              <p class="wc-sr-more"><%= link_to "All #{number_with_delimiter(search.counts['matches'])} matches →", matches_path(team: teams.first.slug, vs: (teams.second&.slug if search.meetings.positive?)), class: "wc-pill" %></p>
+            <% end %>
+          </section>
+        <% end %>
+
+        <% if search_show?(search, "grounds") && !(search.top&.kind == "grounds" && search.grounds.one?) %>
+          <section aria-labelledby="s-grounds">
+            <header class="wc-sr-head"><h2 class="wc-display wc-h2" id="s-grounds">Stadiums</h2><p class="wc-sr-n"><%= search_count(search, "grounds", "stadium") %></p></header>
+            <div class="wc-rcards <%= search_card_grid(search.grounds.first(6).size) %>">
+              <% search.grounds.first(6).each do |ground| %>
+                <%= link_to matches_path(stadium: ground.slug), class: "wc-card" do %>
+                  <span class="wc-card-pin" aria-hidden="true"></span>
+                  <span class="wc-card-text"><span class="wc-card-name"><%= ground.name %></span><span class="wc-card-sub"><%= [ground.city, ground.country].compact.join(", ") %></span><span class="wc-card-sub is-dim"><%= pluralize(facts.held[ground.id].to_i, "match", plural: "matches") %></span></span>
+                <% end %>
+              <% end %>
+            </div>
+          </section>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="wc-wrap wc-sr-stack wc-sec-last">
+        <section class="wc-panel wc-none">
+          <h3 class="wc-display"><%= search.ready? ? "Nothing found" : "What are you looking for?" %></h3>
+          <p><%= search.ready? ? "Check the spelling, or type part of a name." : "Players, nations, World Cups and stadiums: type any of them above." %></p>
+          <div class="wc-sh-tries">
+            <span class="wc-sh-try-word">Try</span>
+            <% SearchHelper::TRIES.each do |try| %><%= link_to try, search_path(q: try), class: "wc-chip", data: frame %><% end %>
+          </div>
+        </section>
+      </div>
     <% end %>
   <% end %>
 </div>

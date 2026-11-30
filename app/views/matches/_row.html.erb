@@ -1,0 +1,28 @@
+<%# A match in one row. Locals: match (with goals_in_order, their players and video links, preloaded),
+    flat (true when the list has no World Cup headings), family (the team ids the list follows, or nil). %>
+<% mark = match_result_mark(match, family) %>
+<% videos = match_videos(match) %>
+<% home, away = match.final_score %>
+<li class="wc-mr">
+  <div class="wc-mr-when">
+    <% if mark %><span class="wc-mr-mark <%= mark[1] %>" aria-hidden="true"><%= mark[0] %></span><span class="wc-sr"><%= mark[2] %></span><% end %>
+    <span class="wc-mr-when-in"><span class="wc-mr-stage"><%= match_row_when(match, flat:) %></span><span class="wc-mr-date"><%= match_row_date(match) %></span></span>
+  </div>
+  <%= link_to match_path(match), class: "wc-mr-main" do %>
+    <span class="wc-mr-team is-home <%= match_side_class(match, match.home_team) %>"><span class="wc-mr-name"><%= match.home_team.name %></span><span class="wc-mr-flag"><%= match.home_team.flag_emoji %></span></span>
+    <span class="wc-mr-score"><span class="wc-display wc-mr-sc"><b class="<%= match_side_class(match, match.home_team) %>"><%= home %></b><i>–</i><b class="<%= match_side_class(match, match.away_team) %>"><%= away %></b></span><span class="wc-mr-note"><%= match_row_note(match) %></span></span>
+    <span class="wc-mr-team is-away <%= match_side_class(match, match.away_team) %>"><span class="wc-mr-flag"><%= match.away_team.flag_emoji %></span><span class="wc-mr-name"><%= match.away_team.name %></span></span>
+    <span class="wc-sr"><%= match_goals_said(match) %></span>
+  <% end %>
+  <div class="<%= match_line_class(match) %>" aria-hidden="true">
+    <% [match.home_team, match.away_team].each do |team| %>
+      <div class="wc-gl-lane">
+        <span class="wc-gl-code"><%= team.fifa_code.presence || team.name.first(3).upcase %></span>
+        <span class="wc-gl-rail"><% goal_dots(match, team).each do |dot| %><%= link_to goal_path(dot.goal), class: dot.classes, style: "left: #{dot.left}", tabindex: -1 do %><span class="wc-tip"><%= dot.tip %></span><% end %><% end %></span>
+      </div>
+    <% end %>
+  </div>
+  <% if videos %>
+    <span class="wc-mr-vid" title="<%= videos.last %>"><i class="wc-playmark" aria-hidden="true"></i><span aria-hidden="true"><%= videos.first %></span><span class="wc-sr"><%= videos.last %></span></span>
+  <% end %>
+</li>

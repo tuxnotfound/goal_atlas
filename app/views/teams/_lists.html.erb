@@ -1,0 +1,55 @@
+<%# Goals and matches: the team's goals or its matches, in the lists' own rows, narrowed by menus.
+    The menus reload only this frame. Locals: team, page. %>
+<% listing = page.listing %>
+<% frame = { turbo_frame: "team_lists", turbo_action: "advance" } %>
+<% people = page.people %>
+<section id="lists" class="wc-wrap wc-sec">
+  <p class="wc-kicker"><%= pluralize(number_with_delimiter(people.goals + people.own_goals), "goal") %> · <%= pluralize(number_with_delimiter(page.all_matches.size), "match", plural: "matches") %></p>
+  <h2 class="wc-display wc-h2">Goals and matches</h2>
+  <%= turbo_frame_tag "team_lists" do %>
+    <%= form_with url: team_path(team), method: :get, class: "wc-tp-lists-form", data: { controller: "auto-submit" }.merge(frame) do %>
+      <% if params[:cup].present? %><input type="hidden" name="cup" value="<%= params[:cup] %>"><% end %>
+      <div class="wc-panel wc-fbar wc-tp-fbar" role="group" aria-label="Pick the list">
+        <select name="list" class="wc-sel" aria-label="Show" data-action="auto-submit#submit">
+          <%= options_for_select([["Goals scored", ""], ["Matches", "matches"]], page.matches_list? ? "matches" : "") %>
+        </select>
+        <select name="list_cup" class="wc-sel <%= 'is-on' if page.played_years.include?(page.list_cup.to_i) %>" aria-label="World Cup" data-action="auto-submit#submit">
+          <option value="">All World Cups</option>
+          <%= options_for_select(page.played_years.reverse.map { [it, it] }, page.list_cup.to_i) %>
+        </select>
+      </div>
+      <div class="wc-tally">
+        <p class="wc-tally-text" role="status">
+          <% if page.matches_list? %><%= matches_tally(listing) %><% else %><%= pluralize(number_with_delimiter(listing.count), "goal") %><% if listing.count.positive? %> · <%= number_with_delimiter(listing.with_video) %> with video<% end %><% end %>
+        </p>
+        <%= link_to "Open in the #{page.matches_list? ? 'matches' : 'goals'} list →", (page.matches_list? ? matches_path(team: team.slug, cup: page.list_cup.presence) : goals_path(team: team.slug, cup: page.list_cup.presence)), class: "wc-linkish", data: { turbo_frame: "_top" } %>
+      </div>
+    <% end %>
+    <div class="wc-sec-tight">
+      <% if listing.count.positive? %>
+        <% if page.matches_list? %>
+          <%= render "matches/key" %>
+          <ol class="wc-rows">
+            <%= render partial: "matches/row", collection: listing.groups.flat_map(&:matches), as: :match, locals: { flat: true, family: team.family_ids } %>
+          </ol>
+        <% else %>
+          <ol class="wc-rows">
+            <%= render partial: "goals/row", collection: listing.goals, as: :goal %>
+          </ol>
+        <% end %>
+        <div class="wc-more">
+          <span class="wc-more-text">Showing <%= number_with_delimiter(listing.shown) %> of <%= number_with_delimiter(listing.count) %></span>
+          <% if listing.count > listing.shown %>
+            <% step = listing.class::STEP %>
+            <%= link_to "Show #{[step, listing.count - listing.shown].min} more", team_path(team, request.query_parameters.merge(limit: listing.shown + step)), class: "wc-pill", data: frame %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="wc-panel wc-none">
+          <h3 class="wc-display"><%= page.matches_list? ? "No match here" : "No goal here" %></h3>
+          <p><%= team.name %> scored no goal at this World Cup.</p>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

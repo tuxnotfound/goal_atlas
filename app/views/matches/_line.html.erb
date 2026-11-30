@@ -1,0 +1,103 @@
+<%# The match minute by minute: a rail of moments, a play button, the line with every goal, the band
+    of the lead, and the shootout by round. The page draws the final state; match-line plays it.
+    Locals: match, page, rounds. %>
+<% span = line_span(match) %>
+<% marks = line_marks(match, page.goals) %>
+<% moments = line_moments(match, rounds) %>
+<% pens = rounds.last&.run %>
+<% winning = winning_kick(match, rounds) %>
+<% home_word = "#{match.home_team.flag_emoji} #{match.home_team.name}" %>
+<% away_word = "#{match.away_team.name} #{match.away_team.flag_emoji}" %>
+<section id="match" class="wc-wrap wc-sec" data-controller="match-line"
+         data-match-line-span-value="<%= span %>" data-match-line-rounds-value="<%= rounds.size %>"
+         data-match-line-home-value="<%= home_word %>" data-match-line-away-value="<%= away_word %>">
+  <p class="wc-kicker"><%= extra_time?(match) ? 120 : 90 %> minutes · <%= pluralize(page.goals.size, "goal") %><%= " · a shootout" if rounds.any? %></p>
+  <h2 class="wc-display wc-h2">Minute by minute</h2>
+  <div class="wc-road-bar">
+    <div class="wc-rail" role="group" aria-label="Pick a moment of the match">
+      <% moments.each_with_index do |moment, index| %>
+        <span class="wc-rail-link <%= 'is-first' if index.zero? %> is-done" aria-hidden="true" data-match-line-target="link"></span>
+        <% score = if moment.key == "ko" then ""
+                   elsif moment.key == "pens" then pens.join("–")
+                   else score_at(marks, moment.at).join("–")
+                   end %>
+        <button type="button" class="wc-stg <%= moment == moments.last ? 'is-on' : 'is-done' %>" aria-pressed="<%= moment == moments.last %>"
+                data-match-line-target="moment" data-action="match-line#pick" data-at="<%= moment.at %>" data-kicks="<%= moment.kicks %>" data-label="<%= moment.label %>">
+          <%= moment.label %><span class="wc-stg-n"><%= score %></span>
+        </button>
+      <% end %>
+    </div>
+    <button type="button" class="wc-play" aria-pressed="false" data-match-line-target="play" data-action="match-line#toggle"><span class="wc-play-ic" aria-hidden="true"></span><span data-match-line-target="playLabel">Play the match</span></button>
+  </div>
+  <div class="wc-live">
+    <p class="wc-live-line" aria-live="polite" data-match-line-target="liveLine">Pick a moment, or play the match from kick-off. Point at the line to read the score at any minute.</p>
+    <p class="wc-live-score" aria-hidden="true"><span class="wc-display wc-live-min" data-match-line-target="liveMin"></span><span data-match-line-target="liveScore"></span></p>
+  </div>
+
+  <div class="wc-tl" style="--ax: <%= line_axis(marks) %>; --hh: <%= line_height(marks) %>; --t: 100%; --shown: 100%" data-match-line-target="line">
+    <span class="wc-tl-team is-home" aria-hidden="true"><%= home_word %></span>
+    <span class="wc-tl-team is-away" aria-hidden="true"><%= match.away_team.flag_emoji %> <%= match.away_team.name %></span>
+    <div class="wc-tl-plot" data-match-line-target="plot" data-action="pointermove->match-line#scrub pointerleave->match-line#unscrub">
+      <% line_bands(match).each do |label, from, to, cls| %>
+        <div class="wc-tl-band <%= cls %>" style="left: <%= line_pct(from, span) %>; width: <%= line_pct(to - from, span) %>" aria-hidden="true"><span class="wc-tl-band-l"><%= label %></span></div>
+      <% end %>
+      <div class="wc-tl-lead" aria-hidden="true">
+        <% line_lead(marks, span).each do |lead| %>
+          <span class="wc-tl-lead-seg <%= lead.margin.positive? ? 'is-up' : 'is-down' %>" style="left: <%= line_pct(lead.from, span) %>; width: <%= line_pct(lead.to - lead.from, span) %>; height: <%= lead.margin.abs * MatchLineHelper::LEAD_STEP %>px"><span class="wc-tl-lead-l"><%= lead_label(lead, match) %></span></span>
+        <% end %>
+      </div>
+      <div class="wc-tl-axis" aria-hidden="true"></div>
+      <% line_ticks(match).each_with_index do |tick, index| %>
+        <span class="wc-tick <%= 'is-first' if index.zero? %>" style="left: <%= line_pct(tick, span) %>" aria-hidden="true"><%= tick %>′</span>
+      <% end %>
+      <% marks.each do |mark| %>
+        <% goal = mark.goal %>
+        <div class="<%= mark_classes(mark, span) %>" style="left: <%= line_pct(mark.place, span) %>; --lf: <%= mark_lift(mark) %>"
+             data-match-line-target="mark" data-place="<%= mark.place.round(3) %>" data-home="<%= goal.score_after_goal_home %>" data-away="<%= goal.score_after_goal_away %>">
+          <span class="wc-mk-stem" aria-hidden="true"></span>
+          <%= link_to goal_path(goal), class: "wc-mk-body", aria: { label: "#{minute_mark(goal)}, #{goal.player.name}#{', penalty' if goal.penalty?}#{', own goal' if goal.own_goal?}, #{match.home_team.name} #{goal.score_after_goal_home}–#{goal.score_after_goal_away} #{match.away_team.name}" } do %>
+            <span class="wc-mk-text">
+              <span class="wc-display wc-mk-min"><%= minute_mark(goal) %></span>
+              <span class="wc-mk-who"><%= short_name(goal.player.name) %><%= " (pen)" if goal.penalty? %><%= " (o.g.)" if goal.own_goal? %></span>
+              <span class="wc-mk-score"><%= goal.score_after_goal_home %>–<%= goal.score_after_goal_away %></span>
+            </span>
+            <%= player_face(goal.player, class_name: "wc-avatar wc-mk-face") %>
+          <% end %>
+        </div>
+      <% end %>
+      <div class="wc-head" aria-hidden="true"></div>
+      <div class="wc-hair" aria-hidden="true" hidden data-match-line-target="hair"><span class="wc-hair-l" data-match-line-target="hairLabel"></span></div>
+    </div>
+  </div>
+
+  <% if rounds.any? %>
+    <% winner = match.winner_team_id == match.home_team_id ? match.home_team : match.away_team %>
+    <div class="wc-so" style="--rounds: <%= rounds.size %>" data-match-line-target="shootout">
+      <div class="wc-so-head">
+        <p class="wc-so-title wc-display">Penalties</p>
+        <p class="wc-so-sub"><%= winner.name %> won <%= pens.max %>–<%= pens.min %></p>
+      </div>
+      <% rounds.each do |round| %><span class="wc-so-round">Round <%= round.number %></span><% end %>
+      <% [[match.home_team, :home], [match.away_team, :away]].each do |team, side| %>
+        <span class="wc-so-team is-<%= side %>"><%= team.flag_emoji %> <%= team.name %></span>
+        <% rounds.each do |round| %>
+          <% kick = side == :home ? round.home : round.away %>
+          <% if kick %>
+            <div class="wc-kick <%= kick.was_scored ? 'is-in' : 'is-out' %> is-<%= side %>" style="--r: <%= round.number %>" data-match-line-target="kick" data-round="<%= round.number %>">
+              <span class="wc-kick-face"><%= player_face(kick.player, class_name: "wc-avatar wc-kick-img") %><span class="wc-kick-mark" aria-hidden="true"></span></span>
+              <span class="wc-kick-body">
+                <%= link_to kick.player.name, player_path(kick.player), class: "wc-kick-name" %>
+                <span class="wc-kick-verdict"><%= kick_verdict(kick) %></span>
+                <% if kick == winning && kick.was_scored %><span class="wc-kick-tag">Winning kick</span><% end %>
+              </span>
+            </div>
+          <% else %>
+            <span class="wc-kick is-none is-<%= side %>" style="--r: <%= round.number %>" data-match-line-target="kick" data-round="<%= round.number %>"></span>
+          <% end %>
+        <% end %>
+      <% end %>
+      <span class="wc-so-run">Score after each round</span>
+      <% rounds.each do |round| %><span class="wc-so-run" data-match-line-target="run" data-round="<%= round.number %>"><%= round.run.join("–") %></span><% end %>
+    </div>
+  <% end %>
+</section>

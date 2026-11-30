@@ -23,6 +23,8 @@ class Player < ApplicationRecord
   has_many :participated_tournaments, through: :tournament_participations, source: :tournament
   has_many :player_images, dependent: :destroy
   has_many :stylized_portraits, dependent: :destroy
+  # The portrait the pages show. An association, so a list can preload it for every player.
+  has_one :selected_portrait, -> { selected }, class_name: "StylizedPortrait", inverse_of: false
 
   def selected_stylized_portrait
     stylized_portraits.selected.first

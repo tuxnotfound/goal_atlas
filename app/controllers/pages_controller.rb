@@ -1,7 +1,10 @@
 class PagesController < ApplicationController
-  # Static informational pages (about, privacy, contact). Content lives in the
-  # views; these actions exist only to render them.
-  def about;   end
+  # The informational pages: about, privacy, contact. Their words live in the views; About also
+  # shows what the archive holds.
+  def about
+    @counts = Archive::CountService.new.tap(&:call)
+  end
+
   def privacy; end
   def contact; end
 end

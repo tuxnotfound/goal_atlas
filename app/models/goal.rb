@@ -69,6 +69,22 @@ class Goal < ApplicationRecord
   # player's personal scoring record — otherwise a defender's own goals would
   # inflate their tally and could even top a Golden Boot leaderboard.
   scope :excluding_own_goals, -> { where.not(goal_type: GOAL_TYPES[:own_goal]) }
+  # The goals with a video you can watch here: the rule behind #video_validated?, in SQL.
+  scope :with_watchable_video, -> {
+    where(id: VideoLink.kept.active.validated.where(linkable_type: "Goal").select(:linkable_id))
+  }
+  # The goals that won their match: each put the winners one ahead of what the losers finished
+  # on. A match won on penalties has none.
+  scope :winners, -> {
+    joins(:match).where.not(matches: { result_type: Match::RESULT_TYPES[:after_penalties] })
+                 .where("matches.winner_team_id = goals.scoring_team_id")
+                 .where(<<~SQL.squish)
+                   (CASE WHEN goals.scoring_team_id = matches.home_team_id THEN goals.score_after_goal_home ELSE goals.score_after_goal_away END) =
+                   (CASE WHEN matches.winner_team_id = matches.home_team_id
+                         THEN COALESCE(matches.away_score_after_extra_time, matches.away_score)
+                         ELSE COALESCE(matches.home_score_after_extra_time, matches.home_score) END) + 1
+                 SQL
+  }
   scope :against_team, ->(team) {
     joins(:match)
       .where("matches.home_team_id = :id OR matches.away_team_id = :id", id: team.id)
@@ -77,6 +93,22 @@ class Goal < ApplicationRecord
 
   def own_goal?
     goal_type == "own_goal"
+  end
+
+  # True for the goal that won its match (see .winners). Reads the match, so preload it.
+  def winner?
+    return false if match.winner_team_id != scoring_team_id || match.after_penalties?
+
+    mine = scoring_team_id == match.home_team_id ? score_after_goal_home : score_after_goal_away
+    losers = match.winner_team_id == match.home_team_id ? match.final_score.last : match.final_score.first
+    mine == losers + 1
+  end
+
+  # The score just before this goal: [home, away].
+  def score_before
+    home = score_after_goal_home - (scoring_team_id == match.home_team_id ? 1 : 0)
+    away = score_after_goal_away - (scoring_team_id == match.home_team_id ? 0 : 1)
+    [home, away]
   end
 
   # Compact checkmark string for the admin Goals index — Administrate

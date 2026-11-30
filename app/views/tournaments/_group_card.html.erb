@@ -1,0 +1,49 @@
+<%# A group: its table on the front and its results on the back. A wide card shows both. %>
+<% group = card.group %>
+<% title = group_title(group) %>
+<div class="wc-gc<%= ' is-off' unless visible %><%= ' is-split' if card.split %>" style="<%= unit_style(card.rect, card.zoom) %>"
+     data-road-target="unit" data-stage="<%= card.stage %>" data-index="<%= index %>">
+  <div class="wc-gc-in">
+    <div class="wc-gc-face wc-gc-front">
+      <div class="wc-gc-head">
+        <h3 class="wc-display wc-gc-l"><%= title %></h3>
+        <% unless card.split %>
+          <button type="button" class="wc-gc-flip" data-action="road#flip" aria-label="<%= title %> results">Results</button>
+        <% end %>
+      </div>
+      <table class="wc-gtbl">
+        <thead><tr><th scope="col">Team</th><th scope="col" title="Won">W</th><th scope="col" title="Drawn">D</th><th scope="col" title="Lost">L</th><th scope="col" title="Goal difference">GD</th><th scope="col" title="Points">Pts</th></tr></thead>
+        <tbody>
+          <% group.rows.each_with_index do |row, position| %>
+            <% team = row[:team] %>
+            <tr class="<%= 'is-through' if row[:advanced] %>">
+              <td><button type="button" class="wc-gt-team" title="Follow <%= team.name %>" aria-pressed="false" data-action="road#follow"
+                          data-team="<%= team.id %>" data-pos="<%= position %>" data-flag="<%= team.flag_emoji %>" data-name="<%= team.name %>">
+                <span><%= team.flag_emoji %></span><span class="wc-gt-nm"><%= team.name %></span>
+              </button></td>
+              <td><%= row[:w] %></td><td><%= row[:d] %></td><td><%= row[:l] %></td><td><%= goal_difference(row) %></td><td class="wc-gt-pts"><%= row[:pts] %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <div class="wc-gc-face wc-gc-back">
+      <div class="wc-gc-head">
+        <h3 class="wc-display wc-gc-l"><%= card.split ? "Results" : title %></h3>
+        <% unless card.split %>
+          <button type="button" class="wc-gc-flip" data-action="road#flip" aria-label="<%= title %> table">Table</button>
+        <% end %>
+      </div>
+      <ul class="wc-gres">
+        <% group.matches.each do |match| %>
+          <li><%= link_to match_path(match) do %>
+            <span class="wc-gr-d"><%= match.date.strftime("%-d %b") %></span>
+            <span class="wc-gr-h"><%= match.home_team&.fifa_code || match.home_label %> <%= match.home_team&.flag_emoji %></span>
+            <b><%= match.scheduled? ? "–" : "#{match.home_score}–#{match.away_score}" %></b>
+            <span><%= match.away_team&.flag_emoji %> <%= match.away_team&.fifa_code || match.away_label %></span>
+          <% end %></li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+</div>

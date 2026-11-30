@@ -1,0 +1,75 @@
+<%# The search's best answer, with what the archive knows about it at a glance.
+    Locals: search, facts (Archive::SearchFactsService), top (Archive::SearchService::Top). %>
+<% record = top.record %>
+<section class="wc-panel wc-top" aria-label="Top result">
+  <% case top.kind %>
+  <% when "teams" %>
+    <% nation = record.successor_team || record %>
+    <% numbers = facts.nations[nation.id] %>
+    <%= link_to team_path(nation), class: "wc-top-art", tabindex: -1, aria: { hidden: true } do %><span class="wc-top-flag"><%= record.flag_emoji %></span><% end %>
+    <div class="wc-top-text">
+      <p class="wc-kicker">Top result · Team</p>
+      <h2 class="wc-display wc-top-title"><%= link_to record.name, team_path(nation) %></h2>
+      <p class="wc-top-sub"><%= if record.successor_team then "Its record counts with #{nation.name}'s." elsif numbers&.titles.to_i.positive? then "World champions #{pluralize(numbers.titles, 'time')}." else "Never won it." end %></p>
+      <div class="wc-acts wc-top-acts">
+        <%= link_to "Team page →", team_path(nation), class: "wc-pill is-primary" %>
+        <%= link_to "Its matches →", matches_path(team: nation.slug), class: "wc-pill" %>
+        <%= link_to "Its goals →", goals_path(team: nation.slug), class: "wc-pill" %>
+      </div>
+    </div>
+    <% if numbers %>
+      <dl class="wc-top-nums">
+        <div><dt>World Cups</dt><dd class="wc-display"><%= numbers.world_cups %></dd></div>
+        <div><dt><%= numbers.titles == 1 ? "title" : "titles" %></dt><dd class="wc-display"><%= numbers.titles %></dd></div>
+        <div><dt>matches</dt><dd class="wc-display"><%= numbers.matches %></dd></div>
+        <div><dt>goals</dt><dd class="wc-display"><%= numbers.goals %></dd></div>
+      </dl>
+    <% end %>
+  <% when "players" %>
+    <% goals = facts.player_goals[record.id].to_i %>
+    <% cups = facts.player_cups[record.id].to_i %>
+    <%= link_to player_path(record), class: "wc-top-art", tabindex: -1, aria: { hidden: true } do %><%= player_face(record, size: "l", class_name: "wc-avatar wc-top-face") %><% end %>
+    <div class="wc-top-text">
+      <p class="wc-kicker">Top result · Player</p>
+      <h2 class="wc-display wc-top-title"><%= link_to record.name, player_path(record) %></h2>
+      <p class="wc-top-sub"><%= player_card_line(record) %></p>
+      <div class="wc-acts wc-top-acts">
+        <%= link_to "Player page →", player_path(record), class: "wc-pill is-primary" %>
+        <% if goals.positive? %><%= link_to "His goals →", goals_path(q: record.name), class: "wc-pill" %><% end %>
+      </div>
+    </div>
+    <dl class="wc-top-nums">
+      <div><dt><%= goals == 1 ? "goal" : "goals" %></dt><dd class="wc-display"><%= goals %></dd></div>
+      <% if cups.positive? %><div><dt><%= cups == 1 ? "World Cup" : "World Cups" %></dt><dd class="wc-display"><%= cups %></dd></div><% end %>
+    </dl>
+  <% when "cups" %>
+    <% played, scored = facts.cup_facts[record.id] %>
+    <%= link_to tournament_path(record), class: "wc-top-art", tabindex: -1, aria: { hidden: true } do %><span class="wc-display wc-top-word"><%= record.year %></span><% end %>
+    <div class="wc-top-text">
+      <p class="wc-kicker">Top result · World Cup</p>
+      <h2 class="wc-display wc-top-title"><%= link_to "#{record.host_countries.to_sentence(last_word_connector: ' and ')} #{record.year}", tournament_path(record) %></h2>
+      <% if record.winner_team %><p class="wc-top-sub">Won by <%= record.winner_team.flag_emoji %> <%= record.winner_team.name %>.</p><% end %>
+      <div class="wc-acts wc-top-acts">
+        <%= link_to "The World Cup →", tournament_path(record), class: "wc-pill is-primary" %>
+        <%= link_to "Its matches →", matches_path(cup: record.year), class: "wc-pill" %>
+        <%= link_to "Its goals →", goals_path(cup: record.year), class: "wc-pill" %>
+      </div>
+    </div>
+    <% if played %>
+      <dl class="wc-top-nums">
+        <div><dt>matches</dt><dd class="wc-display"><%= played %></dd></div>
+        <div><dt>goals</dt><dd class="wc-display"><%= scored %></dd></div>
+      </dl>
+    <% end %>
+  <% when "grounds" %>
+    <% held = facts.held[record.id].to_i %>
+    <%= link_to matches_path(stadium: record.slug), class: "wc-top-art", tabindex: -1, aria: { hidden: true } do %><span class="wc-display wc-top-word"><%= held %></span><% end %>
+    <div class="wc-top-text">
+      <p class="wc-kicker">Top result · Stadium</p>
+      <h2 class="wc-display wc-top-title"><%= link_to record.name, matches_path(stadium: record.slug) %></h2>
+      <p class="wc-top-sub"><%= [record.city, record.country].compact.join(", ") %>.</p>
+      <div class="wc-acts wc-top-acts"><%= link_to "Matches played there →", matches_path(stadium: record.slug), class: "wc-pill is-primary" %></div>
+    </div>
+    <dl class="wc-top-nums"><div><dt><%= held == 1 ? "match" : "matches" %></dt><dd class="wc-display"><%= held %></dd></div></dl>
+  <% end %>
+</section>

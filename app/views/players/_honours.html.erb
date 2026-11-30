@@ -1,0 +1,38 @@
+<%# Awards and records: every award he won, the World Cup itself first, and the podium his goals put
+    him on, among every scorer or his nation's. Locals: player, page, awards. %>
+<% board = page.board %>
+<section id="honours" class="wc-wrap wc-sec">
+  <p class="wc-kicker"><%= honours_kicker(page) %></p>
+  <h2 class="wc-display wc-h2"><%= honours_title(page, awards) %></h2>
+  <p class="wc-dek"><%= honours_dek(page, awards) %></p>
+  <div class="wc-tp-aw <%= 'is-one wc-pp-single' unless awards && board %>">
+    <% if awards %>
+      <div class="wc-tp-block">
+        <h3 class="wc-display wc-tp-block-h">Awards</h3>
+        <p class="wc-tp-block-sub">Won at the World Cup</p>
+        <div class="wc-tp-cab">
+          <% if page.titles.any? %>
+            <div class="wc-tp-cab-row wc-pp-cab-row">
+              <span class="wc-display wc-tp-cab-award">World Cup</span>
+              <span class="wc-pp-cab-years"><% page.titles.each do |cup| %><%= link_to tournament_path(cup.record.tournament), class: "wc-display wc-pp-cab-year" do %><b aria-hidden="true">★</b><%= cup.year %><% end %><% end %></span>
+            </div>
+          <% end %>
+          <% awards_in_order(page.awards).group_by(&:award_type).each_value do |won| %>
+            <div class="wc-tp-cab-row wc-pp-cab-row">
+              <span class="wc-display wc-tp-cab-award"><%= won.first.display_name %></span>
+              <span class="wc-pp-cab-years"><% won.sort_by { it.tournament.year }.each do |award| %><%= link_to award.tournament.year, tournament_path(award.tournament), class: "wc-display wc-pp-cab-year" %><% end %></span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+    <% if board %>
+      <div class="wc-tp-block">
+        <h3 class="wc-display wc-tp-block-h"><%= board.all_time ? "All-time top scorers" : "#{page.team.name}’s top scorers" %></h3>
+        <p class="wc-tp-block-sub"><%= board.all_time ? "Every World Cup since 1930" : "All World Cups" %></p>
+        <div class="wc-tp-podium"><%= render "records/podium", steps: board.steps, unit: "goals", players: true, lit: player.id %></div>
+        <p class="wc-tp-block-foot"><%= board_foot(page, player) %></p>
+      </div>
+    <% end %>
+  </div>
+</section>

@@ -1,0 +1,55 @@
+<%# The goals of the match on the match page's line, this one lit; then steps to the goals either
+    side of it and to the match. Locals: goal, page, did. %>
+<% match = page.match %>
+<% span = line_span(match) %>
+<% marks = line_marks(match, page.in_match) %>
+<section id="match" class="wc-wrap wc-sec">
+  <p class="wc-kicker"><%= match.stage_name %> · <%= match.date.strftime("%-d %B %Y") %><%= " · #{match.stadium.name}" if match.stadium %></p>
+  <h2 class="wc-display wc-h2">In the match</h2>
+  <p class="wc-dek"><%= goal_in_match_said(page, did) %></p>
+  <div class="wc-tl is-goal" style="--ax: <%= line_axis(marks) %>; --hh: <%= line_height(marks) %>" role="group" aria-label="The goals of the match, in order">
+    <span class="wc-tl-team is-home" aria-hidden="true"><%= match.home_team.flag_emoji %> <%= match.home_team.name %></span>
+    <span class="wc-tl-team is-away" aria-hidden="true"><%= match.away_team.flag_emoji %> <%= match.away_team.name %></span>
+    <div class="wc-tl-plot">
+      <% line_bands(match).each do |label, from, to, cls| %>
+        <div class="wc-tl-band <%= cls %>" style="left: <%= line_pct(from, span) %>; width: <%= line_pct(to - from, span) %>" aria-hidden="true"><span class="wc-tl-band-l"><%= label %></span></div>
+      <% end %>
+      <div class="wc-tl-lead" aria-hidden="true">
+        <% line_lead(marks, span).each do |lead| %>
+          <span class="wc-tl-lead-seg <%= lead.margin.positive? ? 'is-up' : 'is-down' %>" style="left: <%= line_pct(lead.from, span) %>; width: <%= line_pct(lead.to - lead.from, span) %>; height: <%= lead.margin.abs * MatchLineHelper::LEAD_STEP %>px"></span>
+        <% end %>
+      </div>
+      <div class="wc-tl-axis" aria-hidden="true"></div>
+      <% line_ticks(match).each_with_index do |tick, index| %>
+        <span class="wc-tick <%= 'is-first' if index.zero? %>" style="left: <%= line_pct(tick, span) %>" aria-hidden="true"><%= tick %>′</span>
+      <% end %>
+      <% marks.each do |mark| %>
+        <% other = mark.goal %>
+        <% here = other == goal %>
+        <div class="<%= mark_classes(mark, span) %><%= ' is-here' if here %>" style="left: <%= line_pct(mark.place, span) %>; --lf: <%= mark_lift(mark) %>">
+          <span class="wc-mk-stem" aria-hidden="true"></span>
+          <% body = capture do %>
+            <% if here %><span class="wc-sr">This goal: </span><% end %>
+            <span class="wc-mk-text">
+              <span class="wc-display wc-mk-min"><%= minute_mark(other) %></span>
+              <span class="wc-mk-who"><%= short_name(other.player.name) %><%= " (pen)" if other.penalty? %><%= " (o.g.)" if other.own_goal? %></span>
+              <span class="wc-mk-score"><%= other.score_after_goal_home %>–<%= other.score_after_goal_away %></span>
+            </span>
+            <%= player_face(other.player, class_name: "wc-avatar wc-mk-face") %>
+          <% end %>
+          <% if here %>
+            <span class="wc-mk-body"><%= body %></span>
+          <% else %>
+            <%= link_to body, goal_path(other), class: "wc-mk-body",
+                              aria: { label: "#{minute_mark(other)}, #{other.player.name}#{', penalty' if other.penalty?}#{', own goal' if other.own_goal?}, #{match.home_team.name} #{other.score_after_goal_home}–#{other.score_after_goal_away} #{match.away_team.name}" } %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  <div class="wc-gp-foot">
+    <span><% if page.previous_goal %><%= link_to "← #{goal_label(page.previous_goal)}", goal_path(page.previous_goal), class: "wc-gp-step" %><% end %></span>
+    <%= link_to "The whole match →", match_path(match), class: "wc-pill" %>
+    <span class="is-next"><% if page.next_goal %><%= link_to "#{goal_label(page.next_goal)} →", goal_path(page.next_goal), class: "wc-gp-step" %><% end %></span>
+  </div>
+</section>

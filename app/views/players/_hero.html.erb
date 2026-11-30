@@ -1,0 +1,35 @@
+<%# The banner: the player on a floodlit pitch, a star for each World Cup he won and the trophy with
+    them. Locals: player, page. %>
+<section class="wc-pp-hero">
+  <% if page.titles.any? %>
+    <div class="wc-trophy" aria-hidden="true">
+      <span class="wc-trophy-pool"></span>
+      <span class="wc-trophy-glow"></span>
+      <%= image_tag "/hero_trophy.png", alt: "", class: "wc-trophy-img" %>
+    </div>
+  <% else %>
+    <span class="wc-pp-box is-area" aria-hidden="true"></span>
+    <span class="wc-pp-box is-six" aria-hidden="true"></span>
+    <span class="wc-pp-d" aria-hidden="true"></span>
+  <% end %>
+  <div class="wc-wrap wc-pp-hero-in">
+    <p class="wc-kicker"><%= player_kicker(player) %></p>
+    <div class="wc-pp-id">
+      <%= player_face(player, size: "l", class_name: "wc-avatar wc-pp-face") %>
+      <div class="wc-pp-id-text">
+        <h1 class="wc-display wc-pp-name" style="font-size: <%= player_name_size(player.name) %>"><%= player.name %></h1>
+        <% if page.titles.any? %>
+          <div class="wc-tp-titles wc-pp-titles" role="group" aria-label="World Cups won">
+            <% page.titles.each do |cup| %>
+              <%= link_to tournament_path(cup.record.tournament), class: "wc-display wc-tp-star", aria: { label: "World champion in #{cup.year}" } do %><span class="wc-tp-star-ic" aria-hidden="true">★</span><%= cup.year %><% end %>
+            <% end %>
+          </div>
+        <% end %>
+        <% if page.cups.any? %><p class="wc-pp-dek"><%= player_dek(page) %></p><% end %>
+      </div>
+    </div>
+    <dl class="wc-numbers wc-pp-numbers">
+      <% player_numbers(page).each do |value, label| %><div><dt><%= label %></dt><dd class="wc-display"><%= value %></dd></div><% end %>
+    </dl>
+  </div>
+</section>

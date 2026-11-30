@@ -1,43 +1,119 @@
 <% seo_for title: "All-Time World Cup Records",
            description: "All-time FIFA World Cup leaderboards: most goals, most appearances, " \
                         "most titles, most hat-tricks, and team records across every tournament since 1930." %>
+<% content_for :main_class, "grow flex flex-col" %>
+<% content_for :head do %>
+  <%= preload_link_tag "fraunces-latin-opsz-normal.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
+<% end %>
+<div hidden><%= render "shared/breadcrumbs", crumbs: [["All-time records", nil]] %></div>
+<% most_in_a_match = @page.singles.first %>
 
-<div class="max-w-6xl mx-auto">
-  <%= render "shared/breadcrumbs", crumbs: [["All-time records", nil]] %>
-
-  <header class="mb-10 text-center">
-    <h1 class="font-serif text-4xl md:text-5xl font-bold text-[#f0c870]">All-Time Records</h1>
-    <p class="text-[#8aa898] mt-2 max-w-2xl mx-auto leading-relaxed">
-      Career leaderboards across every FIFA World Cup — the players and nations
-      at the top of the all-time charts.
-    </p>
-  </header>
-
-  <section class="mb-14">
-    <div class="flex items-center gap-3 mb-5">
-      <h2 class="font-serif text-2xl text-[#f0c870] shrink-0">Players</h2>
-      <span class="h-px flex-1 bg-[#c89942]/30"></span>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-      <% @records.player_boards.each do |board| %>
-        <%= render "records/board", board: board, kind: :player %>
+<div class="wc-page grow">
+  <section class="wc-lh">
+    <div class="wc-wrap wc-lh-in">
+      <div>
+        <p class="wc-kicker">All-time records</p>
+        <h1 class="wc-display wc-doc-title">Records</h1>
+        <p class="wc-doc-dek">The players, the nations and the matches at the top of the all-time charts.</p>
+      </div>
+      <% if @page.top_goals %>
+        <dl class="wc-lh-nums">
+          <div><dt>goals, one player</dt><dd class="wc-display"><%= @page.top_goals %></dd></div>
+          <% if @page.top_titles %><div><dt>titles, one nation</dt><dd class="wc-display"><%= @page.top_titles %></dd></div><% end %>
+          <% if most_in_a_match %><div><dt>goals, one match</dt><dd class="wc-display"><%= most_in_a_match.number %></dd></div><% end %>
+        </dl>
       <% end %>
     </div>
   </section>
 
-  <section class="mb-12">
-    <div class="flex items-center gap-3 mb-5">
-      <h2 class="font-serif text-2xl text-[#f0c870] shrink-0">Teams</h2>
-      <span class="h-px flex-1 bg-[#c89942]/30"></span>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-      <% @records.team_boards.each do |board| %>
-        <%= render "records/board", board: board, kind: :team %>
-      <% end %>
-    </div>
+  <% if @page.scorers.steps.empty? %>
+    <section class="wc-wrap wc-sec-tight wc-sec-last">
+      <div class="wc-panel wc-none">
+        <h3 class="wc-display">No data yet</h3>
+        <p>The records fill in as the archive does.</p>
+      </div>
+    </section>
+  <% else %>
+    <section class="wc-wrap wc-sec-tight" aria-labelledby="r-players">
+      <p class="wc-kicker">Players</p>
+      <h2 class="wc-display wc-h2" id="r-players">The all-time scorers</h2>
+      <div class="wc-panel wc-rec-hero">
+        <div class="wc-rec-main">
+          <div><h3 class="wc-display wc-rec-h"><%= board_title(@page.scorers_board) %></h3><p class="wc-rec-sub"><%= board_note(@page.scorers_board) %></p></div>
+          <%= render "records/podium", steps: @page.scorers.steps, unit: "goals", players: true %>
+        </div>
+        <div class="wc-rec-side">
+          <%= render "records/bars", entries: @page.scorers.rest, top: @page.top_goals, players: true %>
+          <p class="wc-rec-foot"><%= link_to "Every goal →", goals_path, class: "wc-pill" %></p>
+        </div>
+      </div>
 
-    <p class="text-[10px] text-[#8aa898] mt-5 text-center uppercase tracking-[0.2em]">
-      Predecessor nations counted with their successor · complete through the 2026 World Cup
-    </p>
-  </section>
+      <div class="wc-panel wc-rec-tcs">
+        <% @page.shared.each do |shared| %>
+          <article class="wc-rec-tc">
+            <h3 class="wc-display wc-rec-h"><%= board_title(shared.board) %></h3>
+            <p class="wc-rec-sub"><%= board_note(shared.board) %></p>
+            <% shared.tiers.each do |tier| %>
+              <div class="wc-rec-tier">
+                <p class="wc-rec-n"><b class="wc-display"><%= tier.count %></b><span><%= record_unit(shared.board.key, tier.count) %></span></p>
+                <div class="wc-rec-whos <%= 'is-wide' if shared.board.key == :hat_tricks %>">
+                  <% tier.holders.each do |player| %>
+                    <%= link_to player_path(player), class: "wc-rec-who" do %>
+                      <%= player_face(player) %>
+                      <span class="wc-rec-who-text">
+                        <span class="wc-rec-who-name"><%= player.name %></span>
+                        <span class="wc-rec-who-sub"><%= shared.board.key == :hat_tricks ? hat_trick_line(@page.hat_tricks.fetch(player.id, [])) : "#{player.nationality_team&.flag_emoji} #{player.nationality_team&.name}" %></span>
+                      </span>
+                    <% end %>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+            <% if shared.crowd %><p class="wc-rec-more"><%= crowd_line(shared) %></p><% end %>
+          </article>
+        <% end %>
+        <p class="wc-rec-note">World Cups played and won are counted among the players the archive holds: its scorers and award winners, not every squad member.</p>
+      </div>
+    </section>
+
+    <section class="wc-wrap wc-sec" aria-labelledby="r-teams">
+      <p class="wc-kicker">Nations</p>
+      <h2 class="wc-display wc-h2" id="r-teams">The World Cup winners</h2>
+      <div class="wc-panel wc-rec-hero">
+        <div class="wc-rec-main">
+          <div><h3 class="wc-display wc-rec-h"><%= board_title(@page.titles_board, nation: true) %></h3><p class="wc-rec-sub"><%= number_word(@page.titles_board.entries.size).capitalize %> nations have won it.</p></div>
+          <%= render "records/podium", steps: @page.titles.steps, unit: "titles", players: false %>
+        </div>
+        <div class="wc-rec-side">
+          <%= render "records/bars", entries: @page.titles.rest, top: @page.top_titles, players: false %>
+          <p class="wc-rec-foot"><%= link_to "Every World Cup →", tournaments_path, class: "wc-pill" %></p>
+        </div>
+      </div>
+      <div class="wc-rec-lcs">
+        <% @page.nation_lists.each do |board, entries| %>
+          <article class="wc-panel wc-rec-lc">
+            <h3 class="wc-display wc-rec-h"><%= board_title(board, nation: true) %></h3>
+            <p class="wc-rec-sub"><%= board_note(board, nation: true) %></p>
+            <%= render "records/bars", entries:, top: entries.first&.count, players: false, lead: true %>
+          </article>
+        <% end %>
+      </div>
+      <p class="wc-rec-footnote">A nation's record includes the teams it played as before: West Germany's and East Germany's count with Germany's.</p>
+    </section>
+
+    <section class="wc-wrap wc-sec wc-sec-last" aria-labelledby="r-ones">
+      <p class="wc-kicker">Matches and goals</p>
+      <h2 class="wc-display wc-h2" id="r-ones">One of a kind</h2>
+      <div class="wc-rec-ones">
+        <% @page.singles.each do |single| %>
+          <%= link_to single.target, class: "wc-rec-one" do %>
+            <span class="wc-rec-one-k"><%= single.kicker %></span>
+            <span class="wc-rec-one-n"><b class="wc-display"><%= single.number %></b><span><%= single.unit %></span></span>
+            <span class="wc-rec-one-name"><%= single.name %></span>
+            <span class="wc-rec-one-sub"><%= single.detail %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
 </div>

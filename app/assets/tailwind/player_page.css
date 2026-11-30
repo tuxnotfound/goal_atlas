@@ -1,0 +1,129 @@
+/* ─── The page of one player ───────────────────────────────────────────────
+   The banner: the player on a floodlit pitch, a star for each World Cup he
+   won and the trophy with them. Then a card for each World Cup with the one
+   picked below it, his awards and the podium he stands on, and highlights.
+   The picked World Cup and the cabinet are the team page's. */
+
+.wc-pp-hero { position: relative; overflow: hidden; min-height: 640px; background: radial-gradient(56% 78% at 78% -12%, rgba(240, 200, 112, .2), rgba(240, 200, 112, 0) 70%), repeating-linear-gradient(90deg, rgba(255, 255, 255, .016) 0 120px, rgba(255, 255, 255, 0) 120px 240px), #071a11; }
+.wc-pp-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(180deg, rgba(6, 20, 13, 0), #06140d); pointer-events: none; }
+.wc-pp-box { position: absolute; right: -1px; border: 1px solid rgba(240, 200, 112, .16); border-right: 0; }
+.wc-pp-box.is-area { top: 120px; width: 210px; height: 400px; }
+.wc-pp-box.is-six { top: 230px; width: 76px; height: 180px; }
+.wc-pp-d { position: absolute; right: 150px; top: 250px; width: 140px; height: 140px; border-radius: 50%; border: 1px solid rgba(240, 200, 112, .16); clip-path: inset(0 calc(50% + 10px) 0 0); }
+.wc-page a.wc-pp-nation { display: inline-block; padding: 12px 0; margin: -12px 0; color: #c89942; }
+.wc-page a.wc-pp-nation:hover { color: #f0c870; }
+.wc-pp-hero-in { position: relative; z-index: 2; padding-top: 84px; padding-bottom: 64px; }
+.wc-pp-id { display: flex; align-items: flex-start; gap: 32px; margin-top: 28px; }
+.wc-avatar.wc-pp-face { width: 220px; border-radius: 14px; box-shadow: 0 22px 44px rgba(0, 0, 0, .55); font-size: 68px; }
+.wc-pp-id-text { min-width: 0; max-width: 600px; }
+.wc-pp-name { margin: -6px 0 0; font-weight: 800; line-height: .9; letter-spacing: -.035em; color: #f0c870; overflow-wrap: anywhere; }
+.wc-pp-titles { margin-top: 18px; }
+.wc-pp-dek { margin: 18px 0 0; max-width: 560px; font-size: 20px; line-height: 1.5; color: #e8e2cc; }
+.wc-pp-numbers { margin-top: 30px; }
+
+/* World Cup by World Cup: a card for each one he was at. Fewer cards are wider, never a gap. */
+.wc-pp-strip { --n: 6; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; margin-top: 30px; }
+.wc-page a.wc-pp-card { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; padding: 16px 16px 14px; border-radius: 14px; border: 1px solid rgba(240, 200, 112, .16); background: #0a1f15; color: #e8e2cc; transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.wc-page a.wc-pp-card:hover { border-color: rgba(240, 200, 112, .6); transform: translateY(-2px); }
+.wc-page a.wc-pp-card.is-on { border-color: #f0c870; box-shadow: 0 0 0 1px #f0c870; background: radial-gradient(120% 80% at 0% 0%, rgba(240, 200, 112, .16), rgba(240, 200, 112, 0) 65%), #0a1f15; }
+.wc-pp-card-year { font-size: 34px; font-weight: 800; line-height: 1; color: #f0c870; font-variant-numeric: lining-nums; }
+.wc-pp-card-age { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #8f9e92; }
+.wc-pp-card-goals { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; }
+.wc-pp-card-num { font-size: 52px; font-weight: 800; line-height: .9; color: #f5efdc; font-variant-numeric: lining-nums; }
+.wc-pp-card-num.is-zero { color: #6f7f73; }
+.wc-pp-card-unit { font-size: 13px; color: #c9c3ad; }
+.wc-pp-dots { display: flex; flex-wrap: wrap; gap: 5px; min-height: 10px; margin-top: 4px; }
+.wc-pp-dot { width: 10px; height: 10px; border-radius: 50%; background: #f0c870; }
+.wc-pp-card-finish { margin-top: 12px; font-size: 14px; font-weight: 600; line-height: 1.3; color: #f5efdc; }
+.wc-pp-tags { display: flex; flex-wrap: wrap; gap: 4px; min-height: 20px; margin-top: 2px; }
+.wc-pp-tag { padding: 3px 8px; border-radius: 9px; background: rgba(240, 200, 112, .16); color: #f0c870; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.wc-page a.wc-pp-card.is-plain { gap: 8px; padding: 22px 24px 18px; }
+.wc-pp-card.is-plain .wc-pp-card-year { font-size: 56px; }
+.wc-pp-card.is-plain .wc-pp-card-finish { margin-top: 14px; font-size: 28px; font-weight: 800; line-height: 1.1; }
+.wc-pp-card.is-plain .wc-pp-tags { margin-top: 6px; }
+.wc-pp-card-more { margin-top: 10px; font-size: 13px; font-weight: 600; color: #c89942; }
+.wc-page a.wc-pp-card.is-plain:hover .wc-pp-card-more { color: #f0c870; }
+
+/* The World Cup picked: what it was for him, and his goals there. */
+.wc-pp-cup { display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0 44px; margin-top: 14px; padding: 30px 34px; min-height: 540px; box-sizing: border-box; border-radius: 16px; background: radial-gradient(70% 90% at 0% 0%, rgba(240, 200, 112, .13), rgba(240, 200, 112, 0) 65%), #0a1f15; border: 1px solid rgba(240, 200, 112, .16); }
+.wc-tp-rec.wc-pp-rec { gap: 0 26px; }
+.wc-pp-awards { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; }
+.wc-pp-award { padding: 4px 10px; border-radius: 11px; background: rgba(240, 200, 112, .16); color: #f0c870; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.wc-pp-rows { --rs: 1; display: grid; grid-auto-rows: minmax(46px, calc(60px * var(--rs))); align-content: center; min-width: 0; }
+.wc-pp-row { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 0 12px; border-top: 1px solid rgba(240, 200, 112, .1); border-radius: 8px; transition: background .2s ease; }
+.wc-pp-row:first-child { border-top: 0; }
+.wc-pp-row:hover { background: #0b2217; }
+.wc-page a.wc-pp-glink { flex: 1; display: grid; grid-template-columns: calc(96px * var(--rs)) minmax(0, 1fr); align-items: center; gap: calc(4px + 8px * var(--rs)); min-width: 0; align-self: stretch; color: #e8e2cc; }
+.wc-pp-gmin { font-size: calc(26px * var(--rs)); font-weight: 800; line-height: 1; color: #f0c870; font-variant-numeric: lining-nums; white-space: nowrap; }
+.wc-page a.wc-pp-glink:hover .wc-pp-gmin { color: #fef0c8; }
+.wc-pp-gmid { display: flex; flex-direction: column; gap: calc(1px + 2px * var(--rs)); min-width: 0; }
+.wc-pp-gopp { display: flex; align-items: center; gap: 9px; min-width: 0; font-size: calc(15px * var(--rs)); font-weight: 600; color: #f5efdc; }
+.wc-pp-gopp span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-pp-gsub { font-size: calc(10px + 1px * var(--rs)); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #c89942; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wc-pp-none { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-width: 0; text-align: center; }
+.wc-pp-none-h { margin: 0; font-size: 44px; font-weight: 800; line-height: 1; color: #6f7f73; }
+.wc-pp-none-p { margin: 0; max-width: 420px; font-size: 16px; line-height: 1.5; color: #c9c3ad; }
+
+/* Awards, and where he stands among the scorers. */
+.wc-tp-aw.wc-pp-single { grid-template-columns: minmax(0, 720px); }
+.wc-pp-single .wc-tp-block, .wc-tp-aw .wc-tp-block { min-height: 440px; }
+.wc-tp-cab-row.wc-pp-cab-row { grid-template-columns: 210px minmax(0, 1fr); padding: 12px 26px; }
+.wc-pp-cab-row .wc-tp-cab-award { font-size: 22px; }
+.wc-pp-cab-years { display: flex; flex-wrap: wrap; gap: 8px; }
+.wc-page a.wc-pp-cab-year { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid rgba(240, 200, 112, .35); font-size: 18px; font-weight: 800; color: #f5efdc; font-variant-numeric: lining-nums; }
+.wc-page a.wc-pp-cab-year:hover { border-color: #f0c870; color: #f0c870; }
+.wc-pp-cab-year b { font-size: 15px; color: #f0c870; }
+.wc-page a.wc-rp-person.is-him .wc-rp-face { box-shadow: 0 0 0 3px #f0c870, 0 18px 36px rgba(0, 0, 0, .55); }
+.wc-rp-person.is-him .wc-rp-name { color: #f0c870; }
+
+/* Highlights: goals worth starting with, picked from his record. */
+.wc-pp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 14px; margin-top: 28px; }
+.wc-page a.wc-pp-hl { display: flex; align-items: center; gap: 16px; padding: 14px; border-radius: 10px; background: #0b2217; border: 1px solid rgba(240, 200, 112, .12); color: #e8e2cc; transition: border-color .2s ease, transform .2s ease; }
+.wc-page a.wc-pp-hl:hover { border-color: #f0c870; transform: translateY(-2px); }
+.wc-avatar.wc-pp-hl-face { width: 72px; border-radius: 6px; font-size: 22px; }
+.wc-pp-hl-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.wc-pp-hl-kicker { font-size: 12px; color: #c89942; }
+.wc-pp-hl-title { font-size: 20px; font-weight: 600; line-height: 1.2; color: #f5efdc; }
+.wc-pp-hl-detail { font-size: 13.5px; line-height: 1.45; color: #c9c3ad; }
+
+.wc-page a.wc-pp-card:focus-visible, .wc-page a.wc-pp-glink:focus-visible, .wc-page a.wc-pp-cab-year:focus-visible, .wc-page a.wc-pp-hl:focus-visible { outline: 2px solid #fef0c8; outline-offset: 2px; }
+
+/* Narrower windows: the cards wrap three a row, the panel stacks its goals under it. */
+@media (max-width: 1180px) {
+  .wc-pp-strip { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .wc-pp-cup { grid-template-columns: 320px minmax(0, 1fr); gap: 0 28px; }
+}
+@media (max-width: 960px) {
+  .wc-pp-cup { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 24px; min-height: 0; }
+  .wc-pp-rows { --rs: 1 !important; }
+  .wc-pp-single .wc-tp-block, .wc-tp-aw .wc-tp-block { min-height: 0; }
+}
+/* Phones: the face beside a smaller name, cards two a row, goals a line each. */
+@media (max-width: 760px) {
+  .wc-pp-hero { min-height: 0; }
+  .wc-pp-box, .wc-pp-d { display: none; }
+  .wc-pp-hero-in { padding-top: 48px; padding-bottom: 48px; }
+  .wc-pp-id { gap: 16px; margin-top: 20px; }
+  .wc-avatar.wc-pp-face { flex: 0 0 96px; width: 96px; border-radius: 10px; font-size: 30px; }
+  .wc-pp-name { font-size: 38px !important; line-height: .95; }
+  .wc-pp-dek { font-size: 17px; }
+  .wc-pp-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .wc-pp-card-num { font-size: 40px; }
+  .wc-pp-cup { padding: 24px 18px; }
+  .wc-pp-row { flex-wrap: wrap; gap: 6px 12px; padding: 10px 6px; }
+  .wc-page a.wc-pp-glink { grid-template-columns: 70px minmax(0, 1fr); gap: 10px; }
+  .wc-pp-gmin { font-size: 24px; }
+  .wc-pp-gopp { font-size: 15px; }
+  .wc-pp-gsub { font-size: 10.5px; white-space: normal; }
+  .wc-tp-cab-row.wc-pp-cab-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 18px; }
+  .wc-pp-card.is-plain .wc-pp-card-year { font-size: 40px; }
+  .wc-pp-card.is-plain .wc-pp-card-finish { font-size: 20px; }
+  .wc-page a.wc-pp-card.is-plain { padding: 18px 16px 14px; }
+}
+@media (max-width: 420px) {
+  .wc-page a.wc-pp-glink { flex: 1 1 100%; }
+  .wc-pp-row .wc-watch { margin-left: 80px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wc-page a.wc-pp-card, .wc-pp-row, .wc-page a.wc-pp-hl { transition: none; }
+}

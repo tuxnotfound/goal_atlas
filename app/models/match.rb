@@ -37,6 +37,10 @@ class Match < ApplicationRecord
   # of teams. See #knockout_placeholder?.
   KNOCKOUT_STAGES = %w[round_of_32 round_of_16 quarter_final semi_final third_place_playoff final].freeze
 
+  STAGE_NAMES = { "group_stage" => "Group stage", "second_group_stage" => "Second round", "round_of_32" => "Round of 32",
+                  "round_of_16" => "Round of 16", "quarter_final" => "Quarter-final", "semi_final" => "Semi-final",
+                  "third_place_playoff" => "Third place", "final" => "Final" }.freeze
+
   enum :stage, STAGES
   enum :result_type, RESULT_TYPES
   enum :data_confidence, DATA_CONFIDENCES, prefix: :confidence
@@ -49,6 +53,8 @@ class Match < ApplicationRecord
   belongs_to :replay_of_match, class_name: "Match", optional: true
 
   has_many :goals, dependent: :destroy
+  # The goals as they were scored, for the pages that list matches with their goals.
+  has_many :goals_in_order, -> { kept.ordered_within_match }, class_name: "Goal", inverse_of: :match
   has_many :shootout_kicks, dependent: :destroy
   has_many :video_links, as: :linkable, dependent: :destroy
   has_many :replays, class_name: "Match", foreign_key: :replay_of_match_id, dependent: :nullify, inverse_of: :replay_of_match
@@ -61,6 +67,13 @@ class Match < ApplicationRecord
   validate :teams_present_unless_placeholder
 
   scope :ordered_by_date, -> { order(date: :asc, id: :asc) }
+  # Every match between two nations, the teams they played as before included.
+  scope :between, ->(one, other) {
+    ours = (one.successor_team || one).family_ids
+    theirs = (other.successor_team || other).family_ids
+    where("(matches.home_team_id IN (:ours) AND matches.away_team_id IN (:theirs)) OR " \
+          "(matches.home_team_id IN (:theirs) AND matches.away_team_id IN (:ours))", ours:, theirs:)
+  }
 
   # True for a knockout slot still awaiting a team — a scheduled match in a
   # knockout round with a source label standing in for the missing team(s).
@@ -69,6 +82,19 @@ class Match < ApplicationRecord
       (home_team.blank? || away_team.blank?) &&
       (home_source_label.present? || away_source_label.present?)
   end
+
+  # What a match's stage is called on the pages: "Group C", "Quarter-final". 1950 had no final:
+  # its last four teams played a final round.
+  def stage_name
+    return "Final round" if second_group_stage? && tournament&.year == 1950
+    return "Group #{group_letter}" if group_stage? && group_letter.present?
+    return "Second round · Group #{group_letter}" if second_group_stage? && group_letter.present?
+
+    STAGE_NAMES.fetch(stage.to_s)
+  end
+
+  # The score when play ended, extra time included: [home, away].
+  def final_score = [home_score_after_extra_time || home_score, away_score_after_extra_time || away_score]
 
   # Display label for each side: the team name, or a human reading of the
   # source label when a knockout slot is still undecided ("Winner Group E",

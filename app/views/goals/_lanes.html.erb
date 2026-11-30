@@ -1,0 +1,29 @@
+<%# More like this: a column for each way this goal is like others. A column with fewer goals shows
+    them bigger, so every column fills the same space. Locals: page. %>
+<section id="more" class="wc-wrap wc-sec">
+  <p class="wc-kicker">Where to go next</p>
+  <h2 class="wc-display wc-h2">More like this</h2>
+  <div class="wc-gp-lanes" style="--lanes: <%= page.lanes.size %>">
+    <% page.lanes.each do |lane| %>
+      <% url, words = lane_link(lane, page) %>
+      <div class="wc-gp-lane is-<%= lane.goals.size %>">
+        <div class="wc-gp-lane-head"><h3 class="wc-display wc-gp-lane-h"><%= lane_title(lane, page) %></h3><span class="wc-gp-lane-n"><%= lane_count(lane) %></span></div>
+        <div class="wc-gp-lane-list">
+          <% lane.goals.each do |card| %>
+            <% game = card.match %>
+            <%= link_to goal_path(card), class: "wc-gp-gc" do %>
+              <%= player_face(card.player, size: lane.goals.one? ? "l" : "s", class_name: "wc-avatar wc-gp-gc-face") %>
+              <span class="wc-gp-gc-mid">
+                <span class="wc-gp-gc-top"><span class="wc-display wc-gp-gc-min"><%= minute_mark(card) %></span><span class="wc-gp-gc-name"><%= card.player.name %></span></span>
+                <span class="wc-gp-gc-sub"><%= game.home_team.name %> <%= game.final_score.join("–") %> <%= game.away_team.name %></span>
+                <span class="wc-gp-gc-sub2"><%= game.tournament.year %> · <%= game.stage_name %></span>
+              </span>
+              <% if card.video_validated? %><span class="wc-gp-gc-play" role="img" aria-label="Video available" title="Video available"></span><% end %>
+            <% end %>
+          <% end %>
+        </div>
+        <% if lane.total > lane.goals.size %><%= link_to words, url, class: "wc-gp-lane-all" %><% else %><span class="wc-gp-lane-none" aria-hidden="true"></span><% end %>
+      </div>
+    <% end %>
+  </div>
+</section>

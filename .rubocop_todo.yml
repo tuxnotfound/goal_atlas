@@ -28,7 +28,6 @@ Layout/EndAlignment:
   Exclude:
     - 'app/controllers/admin/video_link_suggestions_controller.rb'
     - 'app/controllers/goals_controller.rb'
-    - 'app/controllers/tournaments_controller.rb'
     - 'db/seeds/import.rb'
 
 # Offense count: 2
@@ -56,7 +55,6 @@ Layout/TrailingEmptyLines:
 # Configuration parameters: CountComments, Max, CountAsOne.
 Metrics/ClassLength:
   Exclude:
-    - 'app/controllers/tournaments_controller.rb'
     - 'app/services/all_time_records.rb'
     - 'app/services/goal_timestamp_suggester.rb'
     - 'app/services/portrait_stylizer.rb'
@@ -70,7 +68,6 @@ Metrics/MethodLength:
   Exclude:
     - 'app/controllers/admin/match_video_timestamps_controller.rb'
     - 'app/controllers/goals_controller.rb'
-    - 'app/controllers/tournaments_controller.rb'
     - 'app/helpers/lead_paragraph_helper.rb'
     - 'app/services/gemini_timestamp_scout.rb'
     - 'app/services/goal_timestamp_suggester.rb'
@@ -85,7 +82,6 @@ Metrics/PerceivedComplexity:
   Exclude:
     - 'app/controllers/admin/match_video_timestamps_controller.rb'
     - 'app/controllers/goals_controller.rb'
-    - 'app/controllers/tournaments_controller.rb'
     - 'app/helpers/lead_paragraph_helper.rb'
     - 'app/services/gemini_timestamp_scout.rb'
     - 'app/services/goal_timestamp_suggester.rb'

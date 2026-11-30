@@ -1,0 +1,102 @@
+/* ─── About, Privacy Policy, Contact ───────────────────────────────────────
+   Each banner draws its own corner of the pitch: the centre circle (about),
+   the penalty area (privacy), the corner flag (contact). */
+
+/* About */
+.wc-pm-half { right: 240px; top: 0; bottom: 0; width: 1px; background: rgba(240, 200, 112, .2); }
+.wc-pm-circle { right: 60px; top: 10px; width: 360px; height: 360px; border-radius: 50%; border: 1px solid rgba(240, 200, 112, .22); }
+.wc-pm-spot { right: 236px; top: 186px; width: 9px; height: 9px; border-radius: 50%; background: rgba(240, 200, 112, .4); }
+
+.wc-lead-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+.wc-lead { margin: 0; font-size: 22px; line-height: 1.55; color: #f5efdc; }
+.wc-lead strong { font-weight: 700; color: #f0c870; }
+.wc-note { padding: 26px 28px 28px; }
+.wc-note p + p { margin: 12px 0 0; font-size: 15.5px; line-height: 1.65; color: #c9c3ad; }
+
+.wc-nums { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.wc-page a.wc-num { display: flex; flex-direction: column; gap: 8px; padding: 24px 22px 20px; border-radius: 14px; border: 1px solid rgba(240, 200, 112, .16); background: #0a1f15; color: #e8e2cc; transition: border-color .2s ease, transform .2s ease; }
+.wc-page a.wc-num:hover { border-color: #f0c870; transform: translateY(-2px); }
+.wc-num-n { font-size: clamp(40px, 4.4vw, 60px); font-weight: 800; line-height: .9; color: #f5efdc; font-variant-numeric: lining-nums tabular-nums; }
+.wc-num-l { font-size: 14px; color: #c9c3ad; }
+
+.wc-cards { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; }
+.wc-dcard { display: flex; flex-direction: column; padding: 30px 30px 26px; }
+.wc-dcard h2, .wc-touch h2 { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.1; color: #f5efdc; }
+.wc-dcard p { margin: 14px 0 0; font-size: 15.5px; line-height: 1.65; color: #c9c3ad; }
+.wc-dcard p.wc-credit { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(240, 200, 112, .14); font-size: 13px; line-height: 1.6; color: #8f9e92; }
+.wc-dcard p.wc-credit + p.wc-credit { margin-top: 8px; padding-top: 0; border-top: 0; }
+.wc-dcard .wc-acts { margin-top: auto; padding-top: 22px; }
+.wc-touch { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px 48px; margin-top: 20px; padding: 30px; }
+.wc-touch p { margin: 12px 0 0; font-size: 15.5px; line-height: 1.65; color: #c9c3ad; text-wrap: balance; }
+.wc-touch-side { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+.wc-page a.wc-touch-mail { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 0; font-size: 30px; font-weight: 800; line-height: 1.1; color: #f0c870; }
+.wc-page a.wc-touch-mail:hover { color: #fef0c8; }
+
+/* Privacy Policy */
+.wc-pm-area { right: -1px; top: 30px; width: 210px; height: 320px; border: 1px solid rgba(240, 200, 112, .18); border-right: 0; }
+.wc-pm-six { right: -1px; top: 110px; width: 76px; height: 160px; border: 1px solid rgba(240, 200, 112, .18); border-right: 0; }
+.wc-pm-d { right: 110px; top: 115px; width: 150px; height: 150px; border-radius: 50%; border: 1px solid rgba(240, 200, 112, .18); clip-path: inset(0 100px 0 0); }
+.wc-pm-pen { right: 181px; top: 186px; width: 8px; height: 8px; border-radius: 50%; background: rgba(240, 200, 112, .35); }
+
+.wc-policy { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 72px; align-items: start; }
+.wc-policy-toc { position: sticky; top: 24px; }
+.wc-policy-toc ol { list-style: none; margin: 14px 0 0; padding: 0; border-left: 1px solid rgba(240, 200, 112, .18); }
+.wc-page .wc-policy-toc a { display: flex; align-items: center; min-height: 40px; margin-left: -1px; padding: 0 0 0 16px; border-left: 2px solid transparent; font-size: 14.5px; font-weight: 500; color: #c9c3ad; }
+.wc-page .wc-policy-toc a:hover { border-left-color: #f0c870; color: #f0c870; }
+.wc-prose { max-width: 760px; }
+.wc-prose p { margin: 16px 0 0; font-size: 17px; line-height: 1.7; color: #dcd6c0; }
+.wc-prose p.wc-intro { margin: 0; font-size: 21px; line-height: 1.55; color: #f5efdc; }
+.wc-prose h2 { margin: 56px 0 0; font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; color: #f5efdc; scroll-margin-top: 24px; }
+.wc-prose dl { margin: 18px 0 0; }
+.wc-prose dt { margin: 0; padding: 14px 0 0 18px; border-left: 2px solid #f0c870; font-size: 17px; font-weight: 700; color: #f5efdc; }
+.wc-prose dd { margin: 0 0 12px; padding: 4px 0 14px 18px; border-left: 2px solid #f0c870; font-size: 16px; line-height: 1.65; color: #c9c3ad; }
+
+/* Contact */
+.wc-pm-bound { right: 56px; top: 48px; left: 64%; bottom: -1px; border-top: 1px solid rgba(240, 200, 112, .2); border-right: 1px solid rgba(240, 200, 112, .2); }
+.wc-pm-arc { right: 56px; top: 48px; width: 52px; height: 52px; border-left: 1px solid rgba(240, 200, 112, .3); border-bottom: 1px solid rgba(240, 200, 112, .3); border-bottom-left-radius: 52px; }
+.wc-pm-flag { right: 55px; top: 14px; width: 2px; height: 34px; background: rgba(240, 200, 112, .45); }
+.wc-pm-flag::after { content: ""; position: absolute; right: 2px; top: 0; border-style: solid; border-width: 7px 14px 7px 0; border-color: transparent rgba(240, 200, 112, .45) transparent transparent; }
+
+.wc-mail { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px 48px; padding: 34px 36px; }
+.wc-mail-label { margin: 0; font-size: 17px; color: #c9c3ad; }
+.wc-page a.wc-mail-addr { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; padding: 6px 0; font-size: clamp(34px, 4.2vw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; color: #f0c870; overflow-wrap: anywhere; }
+.wc-page a.wc-mail-addr:hover { color: #fef0c8; }
+.wc-mail-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.wc-pill.wc-copy { min-width: 160px; }
+.wc-glad { margin: 64px 0 0; font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; color: #f5efdc; }
+.wc-topics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+.wc-topic { display: flex; flex-direction: column; padding: 24px 24px 20px; border-radius: 14px; border: 1px solid rgba(240, 200, 112, .16); background: #0a1f15; transition: border-color .2s ease; }
+.wc-topic:hover { border-color: rgba(240, 200, 112, .6); }
+.wc-topic h3 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.1; color: #f5efdc; }
+.wc-topic p { margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #c9c3ad; }
+.wc-page a.wc-topic-go { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding-top: 12px; font-size: 14px; font-weight: 600; color: #c89942; }
+.wc-page a.wc-topic-go:hover { color: #f0c870; }
+.wc-support { margin: 40px 0 0; text-align: center; font-size: 16px; line-height: 1.6; color: #8f9e92; }
+
+@media (max-width: 900px) {
+  .wc-lead-grid, .wc-cards, .wc-touch { grid-template-columns: minmax(0, 1fr); }
+  .wc-lead-grid { gap: 32px; }
+  .wc-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wc-nums a.wc-num:last-child { grid-column: 1 / -1; }
+  .wc-num-n { font-size: 56px; }
+  .wc-policy { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .wc-policy-toc { position: static; }
+  .wc-mail { grid-template-columns: minmax(0, 1fr); }
+  .wc-page a.wc-mail-addr { font-size: 34px; }
+  .wc-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .wc-lead { font-size: 19px; }
+  .wc-page a.wc-num { padding: 18px 16px 16px; }
+  .wc-num-n { font-size: clamp(30px, 10vw, 40px); }
+  .wc-dcard, .wc-touch { padding: 24px 20px 22px; }
+  .wc-page a.wc-touch-mail { font-size: clamp(18px, 5.6vw, 22px); overflow-wrap: anywhere; }
+  .wc-prose p.wc-intro { font-size: 19px; }
+  .wc-prose h2 { margin-top: 44px; font-size: 27px; }
+  .wc-topics { grid-template-columns: minmax(0, 1fr); }
+  .wc-mail { padding: 24px 20px; }
+  .wc-page a.wc-mail-addr { font-size: clamp(20px, 6.4vw, 27px); }
+  .wc-mail-acts .wc-pill { flex: 1 1 auto; }
+  .wc-glad { margin-top: 48px; font-size: 27px; }
+}
+@media (prefers-reduced-motion: reduce) { .wc-page a.wc-num, .wc-topic { transition: none; } }

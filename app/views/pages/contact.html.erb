@@ -1,39 +1,62 @@
 <% seo_for title: "Contact",
            description: "Contact The Goal Atlas — send corrections, missing video links, or "  \
                         "feedback about the World Cup archive." %>
+<% content_for :main_class, "grow flex flex-col" %>
+<% content_for :head do %>
+  <%= preload_link_tag "fraunces-latin-opsz-normal.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
+<% end %>
+<div hidden><%= render "shared/breadcrumbs", crumbs: [["Contact", nil]] %></div>
+<% address = "tuxnotfound@cioga.eu" %>
 
-<div class="max-w-3xl mx-auto">
-  <%= render "shared/breadcrumbs", crumbs: [["Contact", nil]] %>
+<div class="wc-page grow">
+  <section class="wc-doc-hero">
+    <span class="wc-pm wc-pm-bound" aria-hidden="true"></span>
+    <span class="wc-pm wc-pm-arc" aria-hidden="true"></span>
+    <span class="wc-pm wc-pm-flag" aria-hidden="true"></span>
+    <div class="wc-wrap wc-doc-hero-in">
+      <p class="wc-kicker">Get in touch</p>
+      <h1 class="wc-display wc-doc-title">Contact</h1>
+      <p class="wc-doc-dek">The Goal Atlas is a one-person project, and feedback genuinely makes it better.</p>
+    </div>
+  </section>
 
-  <header class="mb-8">
-    <h1 class="font-serif text-4xl md:text-5xl font-bold text-[#f0c870]">Contact</h1>
-    <p class="text-[#8aa898] mt-3 leading-relaxed">
-      The Goal Atlas is a one-person project, and feedback genuinely makes it better.
-    </p>
-  </header>
+  <section class="wc-wrap wc-sec wc-sec-last">
+    <div class="wc-panel wc-mail">
+      <div>
+        <p class="wc-mail-label">The best way to reach us is by email:</p>
+        <a class="wc-display wc-mail-addr" href="mailto:<%= address %>"><%= address %></a>
+      </div>
+      <div class="wc-mail-acts" data-controller="clipboard" data-clipboard-text-value="<%= address %>">
+        <a class="wc-pill is-primary" href="mailto:<%= address %>">Write an email</a>
+        <button type="button" class="wc-pill wc-copy" data-action="clipboard#copy" data-clipboard-target="button">Copy address</button>
+        <span class="wc-sr" role="status" data-clipboard-target="status"></span>
+      </div>
+    </div>
 
-  <div class="space-y-4 text-[#e8d99c]/90 leading-relaxed">
-    <p>The best way to reach us is by email:</p>
-    <p>
-      <a href="mailto:tuxnotfound@cioga.eu"
-         class="inline-flex items-center gap-2 text-lg text-[#c89942] hover:text-[#f0c870] underline transition">
-        tuxnotfound@cioga.eu
-      </a>
-    </p>
+    <h2 class="wc-display wc-glad">We're especially glad to hear about</h2>
+    <div class="wc-topics wc-text">
+      <div class="wc-topic">
+        <h3 class="wc-display">Corrections</h3>
+        <p>A wrong scoreline, scorer, minute, or squad detail.</p>
+        <a class="wc-topic-go" href="mailto:<%= address %>?subject=Correction">Send a correction →</a>
+      </div>
+      <div class="wc-topic">
+        <h3 class="wc-display">Missing video links</h3>
+        <p>An official highlight we haven't linked yet.</p>
+        <a class="wc-topic-go" href="mailto:<%= address %>?subject=Missing%20video%20link">Send a link →</a>
+      </div>
+      <div class="wc-topic">
+        <h3 class="wc-display">Suggestions</h3>
+        <p>Features, data, or tournaments you'd like to see.</p>
+        <a class="wc-topic-go" href="mailto:<%= address %>?subject=Suggestion">Send a suggestion →</a>
+      </div>
+      <div class="wc-topic">
+        <h3 class="wc-display">Privacy questions</h3>
+        <p>Anything covered in our <%= link_to "Privacy Policy", privacy_path %>.</p>
+        <a class="wc-topic-go" href="mailto:<%= address %>?subject=Privacy%20question">Ask a question →</a>
+      </div>
+    </div>
 
-    <p>We're especially glad to hear about:</p>
-    <ul class="list-disc pl-6 space-y-1">
-      <li><strong class="text-[#e8d99c]">Corrections</strong> — a wrong scoreline, scorer, minute, or squad detail.</li>
-      <li><strong class="text-[#e8d99c]">Missing video links</strong> — an official highlight we haven't linked yet.</li>
-      <li><strong class="text-[#e8d99c]">Suggestions</strong> — features, data, or tournaments you'd like to see.</li>
-      <li><strong class="text-[#e8d99c]">Privacy questions</strong> — anything covered in our
-        <%= link_to "Privacy Policy", privacy_path, class: "text-[#c89942] hover:text-[#f0c870] underline transition" %>.</li>
-    </ul>
-
-    <p class="text-[#8aa898]">
-      If you'd like to support the project, you can also
-      <a href="https://ko-fi.com/tux404" target="_blank" rel="noopener"
-         class="text-[#c89942] hover:text-[#f0c870] underline transition">buy a coffee on Ko-fi</a>. Thank you.
-    </p>
-  </div>
+    <p class="wc-support wc-text">If you'd like to support the project, you can also <a href="https://ko-fi.com/tux404" target="_blank" rel="noopener">buy a coffee on Ko-fi</a>. Thank you.</p>
+  </section>
 </div>

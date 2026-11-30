@@ -13,6 +13,19 @@ RSpec.describe "Matches", type: :request do
       expect(response.body).to include("All matches").or include("Matches")
     end
 
+    it "filters by the menus and shows each match's goals on a line" do
+      final = create(:match, :final_2022)
+      create(:goal, match: final, player: create(:player, name: "Lionel Messi"), scoring_team: final.home_team, minute: 23, goal_type: :penalty)
+      create(:match, tournament: final.tournament, date: Date.new(2022, 11, 22))
+
+      get matches_path(cup: 2022, stage: "final")
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("1 match · 6 goals · 6.00 a match")
+      expect(response.body).to include("23′ · Lionel Messi (pen) · 1–0")
+      expect(response.body).to include("Clear filters")
+    end
+
     it "renders successfully when there are no matches" do
       get matches_path
       expect(response).to have_http_status(:ok)
@@ -94,7 +107,7 @@ RSpec.describe "Matches", type: :request do
              notes: "saved by Emiliano Martínez")
 
       get match_path(match)
-      expect(response.body).to include("Penalty shootout")
+      expect(response.body).to include("Penalties").and include("Winning kick")
       expect(response.body).to include("saved by Emiliano Martínez")
     end
 

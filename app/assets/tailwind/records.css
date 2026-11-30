@@ -1,0 +1,127 @@
+/* ─── Records ──────────────────────────────────────────────────────────── */
+.wc-page .wc-h2 + .wc-panel, .wc-page .wc-h2 + .wc-rec-ones { margin-top: 26px; }
+.wc-rec-h { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.1; color: #f5efdc; }
+.wc-rec-sub { margin: 6px 0 0; font-size: 14px; color: #8f9e92; }
+
+/* A podium beside the ranks that follow it. */
+.wc-rec-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 0 48px; padding: 30px 34px 0; overflow: hidden; }
+.wc-rec-main { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-width: 0; }
+.wc-rec-side { display: flex; flex-direction: column; padding-bottom: 28px; min-width: 0; }
+.wc-rec-foot { margin: auto 0 0; padding-top: 18px; }
+
+/* The podium: a step a number, tallest in the middle, and on each step whoever holds that number. */
+.wc-rp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; }
+.wc-rp-step { grid-row: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.wc-rp-1 { grid-column: 2; --fw: 150px; --nf: 22px; --sh: 168px; --rf: 76px; --ff: 96px; }
+.wc-rp-2 { grid-column: 1; --fw: 118px; --nf: 18px; --sh: 128px; --rf: 58px; --ff: 76px; }
+.wc-rp-3 { grid-column: 3; --fw: 100px; --nf: 16px; --sh: 96px; --rf: 46px; --ff: 64px; }
+.wc-rp-step.is-shared { --fw: 84px; --nf: 15px; --ff: 54px; }
+.wc-rp-people { display: flex; justify-content: center; gap: 12px; padding: 0 4px; }
+.wc-page a.wc-rp-person { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: calc(var(--fw) + 28px); text-align: center; color: #e8e2cc; }
+.wc-avatar.wc-rp-face { width: var(--fw); margin-bottom: 10px; border-radius: 10px; box-shadow: 0 18px 36px rgba(0, 0, 0, .55); font-size: calc(var(--fw) / 3.2); transition: box-shadow .2s ease, transform .2s ease; }
+.wc-page a.wc-rp-person:hover .wc-rp-face { box-shadow: 0 0 0 2px #f0c870, 0 18px 36px rgba(0, 0, 0, .55); transform: translateY(-2px); }
+.wc-rp-flag { margin-bottom: 6px; font-size: var(--ff); line-height: 1; transition: transform .2s ease; }
+.wc-page a.wc-rp-person:hover .wc-rp-flag { transform: translateY(-2px); }
+.wc-rp-name { font-size: var(--nf); font-weight: 800; line-height: 1.1; color: #f5efdc; }
+.wc-rp-sub { font-size: 12.5px; color: #c9c3ad; }
+.wc-rp-block { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; height: var(--sh); margin-top: 16px; padding: 14px 6px 0; border-radius: 6px 6px 0 0; color: #06140d; text-align: center; }
+.wc-rp-1 .wc-rp-block { background: linear-gradient(180deg, #f6d68a 0%, #d9a94e 100%); }
+.wc-rp-2 .wc-rp-block { background: linear-gradient(180deg, #e4e8ec 0%, #a9b2bb 100%); }
+.wc-rp-3 .wc-rp-block { background: linear-gradient(180deg, #e0ab7c 0%, #a86d3f 100%); }
+.wc-rp-count { font-size: var(--rf); font-weight: 800; line-height: .85; font-variant-numeric: lining-nums; }
+.wc-rp-unit { font-size: 14px; font-weight: 700; line-height: 1.2; }
+
+/* A ranked row: who, a thin bar as long as the number is to the leader's, the number. */
+.wc-rec-bars { list-style: none; margin: 14px 0 0; padding: 0; }
+.wc-rec-side .wc-rec-bars { margin-top: 0; }
+.wc-rec-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) 52px; align-items: center; gap: 0 16px; min-height: 56px; }
+.wc-rec-bar + .wc-rec-bar { border-top: 1px solid rgba(240, 200, 112, .1); }
+.wc-page a.wc-rec-bar-who { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 48px; color: #f5efdc; }
+.wc-rec-bar-who .wc-avatar { width: 38px; font-size: 12.5px; border-radius: 7px; }
+.wc-rec-bar-flag { flex: 0 0 auto; width: 38px; text-align: center; font-size: 26px; line-height: 1; }
+.wc-rec-bar-text, .wc-rec-who-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wc-rec-bar-name { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-page a.wc-rec-bar-who:hover .wc-rec-bar-name, .wc-page a.wc-rec-who:hover .wc-rec-who-name { text-decoration: underline; text-decoration-color: rgba(240, 200, 112, .6); text-underline-offset: 4px; }
+.wc-rec-bar-sub { font-size: 12.5px; color: #c9c3ad; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-rec-bar-line { height: 8px; border-radius: 4px; background: rgba(240, 200, 112, .1); }
+.wc-rec-bar-line i { display: block; height: 100%; min-width: 8px; border-radius: 4px; background: #c89942; }
+.wc-rec-bar.is-lead .wc-rec-bar-line i { background: #f0c870; }
+.wc-rec-bar-n { font-size: 26px; font-weight: 800; line-height: 1; text-align: right; color: #f5efdc; font-variant-numeric: lining-nums tabular-nums; }
+.wc-rec-bar.is-lead .wc-rec-bar-n { color: #f0c870; }
+.wc-rec-bar.is-lead .wc-rec-bar-name { font-weight: 700; }
+
+/* The records many share: the number, then everyone on it. */
+.wc-rec-tcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; }
+.wc-rec-tc { padding: 28px 28px 26px; min-width: 0; }
+.wc-rec-tc + .wc-rec-tc { border-left: 1px solid rgba(240, 200, 112, .12); }
+.wc-rec-tier { margin-top: 20px; }
+.wc-rec-tier + .wc-rec-tier { padding-top: 18px; border-top: 1px solid rgba(240, 200, 112, .12); }
+.wc-rec-n { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; }
+.wc-rec-n b { font-size: 52px; font-weight: 800; line-height: .9; color: #f0c870; font-variant-numeric: lining-nums; }
+.wc-rec-tier + .wc-rec-tier .wc-rec-n b { font-size: 38px; color: #f5efdc; }
+.wc-rec-n span { font-size: 14px; font-weight: 600; color: #c9c3ad; }
+.wc-rec-whos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
+.wc-rec-whos.is-wide { grid-template-columns: minmax(0, 1fr); }
+.wc-page a.wc-rec-who { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 46px; color: #f5efdc; }
+.wc-rec-whos.is-wide a.wc-rec-who { min-height: 54px; }
+.wc-rec-who .wc-avatar { width: 34px; font-size: 11.5px; border-radius: 6px; }
+.wc-rec-who-name { font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-rec-who-sub { font-size: 12px; color: #c9c3ad; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-rec-whos.is-wide .wc-rec-who-sub { white-space: normal; line-height: 1.4; }
+.wc-rec-more { margin: 16px 0 0; font-size: 14px; color: #c9c3ad; }
+.wc-rec-note { grid-column: 1 / -1; margin: 0; padding: 14px 28px 16px; border-top: 1px solid rgba(240, 200, 112, .12); font-size: 12.5px; line-height: 1.5; color: #8f9e92; }
+.wc-rec-lcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
+.wc-rec-lc { display: flex; flex-direction: column; padding: 26px 26px 22px; min-width: 0; }
+.wc-rec-footnote { margin: 18px 0 0; font-size: 13px; color: #8f9e92; }
+
+/* A record with one holder: the number says it, the name under it. */
+.wc-rec-ones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.wc-page a.wc-rec-one { display: flex; flex-direction: column; min-height: 216px; padding: 22px 22px 20px; border-radius: 14px; border: 1px solid rgba(240, 200, 112, .16); background: #0a1f15; color: #e8e2cc; transition: border-color .15s ease, transform .15s ease; }
+.wc-page a.wc-rec-one:hover { border-color: #f0c870; transform: translateY(-2px); }
+.wc-rec-one-k { min-height: 34px; font-size: 11.5px; font-weight: 600; line-height: 1.45; letter-spacing: .2em; text-transform: uppercase; color: #c89942; }
+.wc-rec-one-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 14px; }
+.wc-rec-one-n b { font-size: 64px; font-weight: 800; line-height: .85; color: #f0c870; font-variant-numeric: lining-nums; }
+.wc-rec-one-n span { font-size: 14px; font-weight: 600; color: #c9c3ad; }
+.wc-rec-one-name { margin-top: auto; padding-top: 16px; font-size: 16.5px; font-weight: 700; line-height: 1.3; color: #f5efdc; }
+.wc-rec-one-sub { margin-top: 4px; font-size: 13px; line-height: 1.45; color: #c9c3ad; }
+
+@media (max-width: 1100px) {
+  .wc-rec-hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
+  .wc-rec-hero .wc-rp { max-width: 640px; width: 100%; margin: 12px auto 0; }
+  .wc-rec-side { padding: 24px 0 28px; }
+  .wc-rec-tcs { grid-template-columns: minmax(0, 1fr); }
+  .wc-rec-tc + .wc-rec-tc { border-left: 0; border-top: 1px solid rgba(240, 200, 112, .12); }
+  .wc-rec-whos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wc-rec-lcs { grid-template-columns: minmax(0, 1fr); }
+  .wc-rec-ones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .wc-rec-hero { padding: 22px 18px 0; }
+  .wc-rp-1 { --fw: 96px; --nf: 16px; --sh: 124px; --rf: 54px; --ff: 64px; }
+  .wc-rp-2 { --fw: 78px; --nf: 14px; --sh: 96px; --rf: 42px; --ff: 52px; }
+  .wc-rp-3 { --fw: 66px; --nf: 13px; --sh: 74px; --rf: 34px; --ff: 44px; }
+  .wc-rp-step.is-shared { --fw: 52px; --nf: 12.5px; --ff: 38px; }
+  .wc-rp-people { gap: 6px; flex-wrap: wrap; max-width: 100%; }
+  .wc-page a.wc-rp-person { max-width: 100%; }
+  .wc-rp-name { overflow-wrap: anywhere; }
+  .wc-rp-unit { font-size: 12.5px; }
+  .wc-rec-tc, .wc-rec-lc { padding: 22px 18px 18px; }
+  .wc-rec-note { padding: 14px 18px 16px; }
+  .wc-rec-whos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wc-rec-bar { grid-template-columns: minmax(0, 1fr) 72px 44px; gap: 0 10px; }
+  .wc-rec-bar-n { font-size: 22px; }
+  .wc-rec-bar-name, .wc-rec-who-name { white-space: normal; line-height: 1.2; }
+}
+@media (max-width: 480px) {
+  .wc-rp-1 { --fw: 80px; --nf: 15px; --ff: 54px; }
+  .wc-rp-2 { --fw: 66px; --nf: 13.5px; --ff: 46px; }
+  .wc-rp-3 { --fw: 58px; --nf: 12.5px; --ff: 40px; }
+  .wc-rp-step.is-shared { --fw: 44px; --nf: 12px; --ff: 32px; }
+  .wc-rec-hero { padding: 20px 12px 0; }
+  .wc-rec-bar { grid-template-columns: minmax(0, 1fr) 44px; }
+  .wc-rec-bar-line { display: none; }
+  .wc-rec-ones { grid-template-columns: minmax(0, 1fr); }
+  .wc-page a.wc-rec-one { min-height: 0; }
+  .wc-rec-whos { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .wc-rp-face, .wc-rp-flag, .wc-page a.wc-rec-one { transition: none; } }

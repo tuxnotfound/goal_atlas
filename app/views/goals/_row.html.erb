@@ -1,0 +1,26 @@
+<%# A goal in one row: the minute, who scored, what it did to the score, the match, the video.
+    Locals: goal (with its player, the player's selected portrait and nation, its match and teams, and
+    its video links, preloaded). %>
+<% match = goal.match %>
+<% home_lit = goal.scoring_team_id == match.home_team_id %>
+<li class="wc-gr">
+  <div class="wc-gr-min"><span class="wc-display wc-gr-m"><%= minute_mark(goal) %></span><span class="wc-gr-kind"><%= goal_row_kind(goal) %></span></div>
+  <%= link_to goal_path(goal), class: "wc-gr-who" do %>
+    <%= player_face(goal.player) %>
+    <span class="wc-gr-id"><span class="wc-gr-name"><%= goal.player.name %></span><span class="wc-gr-team"><%= goal_scorer_nation(goal) %></span></span>
+  <% end %>
+  <div class="wc-gr-did">
+    <span class="wc-sl" aria-hidden="true"><span class="wc-sl-flag"><%= match.home_team.flag_emoji %></span><b class="wc-display <%= 'is-on' if home_lit %>"><%= goal.score_after_goal_home %></b><i>–</i><b class="wc-display <%= 'is-on' unless home_lit %>"><%= goal.score_after_goal_away %></b><span class="wc-sl-flag"><%= match.away_team.flag_emoji %></span></span>
+    <span class="wc-gr-what"><%= goal_did(goal) %></span><span class="wc-sr"> <%= goal_score_said(goal) %></span>
+  </div>
+  <%= link_to match_path(match), class: "wc-gr-match" do %>
+    <span class="wc-gr-teams"><%= match.home_team.name %> v <%= match.away_team.name %></span>
+    <span class="wc-gr-when"><%= match.stage_name %> · <%= match.date.strftime("%-d %b %Y") %></span>
+  <% end %>
+  <div class="wc-gr-end">
+    <% if goal.winner? %><span class="wc-badge">Winner</span><% end %>
+    <% if goal.video_validated? %>
+      <%= link_to goal_path(goal), class: "wc-vid-pill" do %><i class="wc-playmark" aria-hidden="true"></i><span>Watch</span><span class="wc-sr"> <%= goal.player.name %>'s goal</span><% end %>
+    <% end %>
+  </div>
+</li>

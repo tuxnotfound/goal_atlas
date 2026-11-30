@@ -1,0 +1,30 @@
+<%# How they got here: each side's earlier matches at this World Cup, the away side's mirrored so the
+    two roads meet in the middle. Locals: match, page. %>
+<% sizes = page.roads.map { it.legs.size } %>
+<% words = { "W" => "Won", "D" => "Drew", "L" => "Lost" } %>
+<section id="roads" class="wc-wrap wc-sec">
+  <p class="wc-kicker"><%= sizes.uniq.one? ? "#{number_word(sizes.first).capitalize} #{sizes.first == 1 ? 'match' : 'matches'} each" : "#{number_word(sizes.first).capitalize} and #{number_word(sizes.last)} matches" %></p>
+  <h2 class="wc-display wc-h2">How they got here</h2>
+  <p class="wc-dek"><%= safe_join(page.roads.map { |road| "#{road.team.name}: #{road.legs.group_by(&:result).values_at('W', 'D', 'L').zip(%w[won drawn lost]).filter_map { |legs, word| "#{legs.size} #{word}" if legs }.join(', ')}." }, " ") %></p>
+  <div class="wc-roads">
+    <% page.roads.each_with_index do |road, index| %>
+      <div class="wc-road <%= index.zero? ? 'is-home' : 'is-away' %>">
+        <h3 class="wc-display wc-road-h"><span><%= road.team.flag_emoji %></span><%= link_to road.team.name, team_path(road.team.successor_team || road.team) %></h3>
+        <% if road.legs.empty? %>
+          <p class="wc-road-none">Their first match of this World Cup.</p>
+        <% end %>
+        <% road.legs.each do |leg| %>
+          <% pens = leg.match.after_penalties? %>
+          <% ours, theirs = leg.match.home_team_id == leg.opponent.id ? [leg.match.away_penalties, leg.match.home_penalties] : [leg.match.home_penalties, leg.match.away_penalties] %>
+          <%= link_to match_path(leg.match), class: "wc-rrow", aria: { label: "#{leg.match.stage_name}: #{words[leg.result].downcase} #{leg.scored}–#{leg.conceded} against #{leg.opponent.name}#{", #{ours}–#{theirs} on penalties" if pens}" } do %>
+            <span class="wc-r-stage"><%= leg.match.stage_name %></span>
+            <span class="wc-r-opp"><span><%= leg.opponent.flag_emoji %></span><span><%= leg.opponent.name %></span></span>
+            <span class="wc-display wc-r-score"><%= leg.scored %>–<%= leg.conceded %></span>
+            <span class="wc-res is-<%= leg.result.downcase %>"><%= pens ? "#{leg.result == 'W' ? 'Won' : 'Lost'} #{ours}–#{theirs} p" : words[leg.result] %></span>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+    <%= link_to (match.final? ? "See the whole road to the final →" : "The whole World Cup →"), tournament_path(match.tournament, anchor: "road"), class: "wc-roads-meet" %>
+  </div>
+</section>

@@ -1,0 +1,98 @@
+<%# World Cup by World Cup: a card for each one he was at, and for a scorer the one picked below,
+    with every goal he scored there. Picking a card reloads only this frame. Locals: player, page. %>
+<% scorer = page.goals.any? %>
+<% team = page.team %>
+<% frame = { turbo_frame: "player_cups", turbo_action: "advance" } %>
+<section id="cups" class="wc-wrap wc-sec">
+  <p class="wc-kicker"><%= pluralize(page.cups.size, "World Cup") %><%= " · #{pluralize(page.goals.size, 'goal')}" if scorer %></p>
+  <h2 class="wc-display wc-h2"><%= page.cups.one? ? "His World Cup" : "World Cup by World Cup" %></h2>
+  <p class="wc-dek">
+    <% if !scorer %>How far <%= team&.name || "his team" %> went with him in the squad.<% elsif page.cups.one? %>How it went for him, and every goal he scored there.<% else %>Pick a World Cup to see how it went for him, and every goal he scored there.<% end %>
+  </p>
+  <%= turbo_frame_tag "player_cups" do %>
+    <% picked = page.picked %>
+    <% if page.cups.many? || !scorer %>
+      <div class="wc-pp-strip" style="--n: <%= page.cups.size %>" role="group" aria-label="His World Cups">
+        <% page.cups.each do |cup| %>
+          <% age = player_age_at(player, cup.record.tournament.start_date) %>
+          <% finish = cup_finish_said(cup) %>
+          <% said = "#{cup.year}: #{"#{pluralize(cup.goals.size, 'goal')}. " if scorer}#{team&.name}: #{finish}." %>
+          <% if scorer %>
+            <%= link_to player_path(player, cup: cup.year), class: "wc-pp-card #{'is-on' if cup == picked}", aria: { label: said, current: cup == picked }, data: frame do %>
+              <span class="wc-display wc-pp-card-year"><%= cup.year %></span>
+              <span class="wc-pp-card-age"><%= age ? "Age #{age}" : cup.record.tournament.host_countries.join(", ") %></span>
+              <span class="wc-pp-card-goals"><span class="wc-display wc-pp-card-num <%= 'is-zero' if cup.goals.empty? %>"><%= cup.goals.size %></span><span class="wc-pp-card-unit"><%= cup.goals.one? ? "goal" : "goals" %></span></span>
+              <span class="wc-pp-dots" aria-hidden="true"><% cup.goals.size.times do %><span class="wc-pp-dot"></span><% end %></span>
+              <span class="wc-pp-card-finish"><%= "★ " if cup.champion? %><%= finish %></span>
+              <span class="wc-pp-tags"><% awards_in_order(cup.record.awards).each do |award| %><span class="wc-pp-tag"><%= award.display_name %></span><% end %></span>
+            <% end %>
+          <% else %>
+            <%= link_to tournament_path(cup.record.tournament), class: "wc-pp-card is-plain", aria: { label: said }, data: { turbo_frame: "_top" } do %>
+              <span class="wc-display wc-pp-card-year"><%= cup.year %></span>
+              <span class="wc-pp-card-age"><%= age ? "Age #{age}" : cup.record.tournament.host_countries.join(", ") %></span>
+              <span class="wc-display wc-pp-card-finish"><%= "★ " if cup.champion? %><%= finish %></span>
+              <span class="wc-pp-tags"><% awards_in_order(cup.record.awards).each do |award| %><span class="wc-pp-tag"><%= award.display_name %></span><% end %></span>
+              <span class="wc-pp-card-more">World Cup <%= cup.year %> →</span>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if scorer %>
+      <% at = page.cups.index(picked) %>
+      <% rows = picked.goals %>
+      <% age = player_age_at(player, picked.record.tournament.start_date) %>
+      <div class="wc-pp-cup">
+        <div class="wc-tp-cup-side">
+          <p class="wc-tp-cup-where"><%= picked.record.tournament.host_countries.join(", ") %></p>
+          <p class="wc-display wc-tp-cup-year"><%= picked.year %></p>
+          <p class="wc-display wc-tp-cup-finish"><% if picked.champion? %><span class="wc-tp-cup-star" aria-hidden="true">★</span><% end %><span><%= cup_finish_said(picked) %></span></p>
+          <dl class="wc-tp-rec wc-pp-rec">
+            <div><dt>Goals</dt><dd class="wc-display"><%= rows.size %></dd></div>
+            <% if age %><div><dt>Age</dt><dd class="wc-display"><%= age %></dd></div><% end %>
+            <% if picked.kicks.any? %><div><dt>Shootout kicks</dt><dd class="wc-display"><%= picked.kicks.count(&:was_scored) %>/<%= picked.kicks.size %></dd></div><% end %>
+          </dl>
+          <% if picked.record.awards.any? %>
+            <div class="wc-pp-awards"><% awards_in_order(picked.record.awards).each do |award| %><span class="wc-pp-award"><%= award.display_name %></span><% end %></div>
+          <% end %>
+          <% kicks = cup_kicks_said(picked) %>
+          <% if kicks.present? %><p class="wc-tp-cup-awards"><%= kicks %></p><% end %>
+          <div class="wc-tp-cup-foot">
+            <% if at.positive? %><%= link_to "← #{page.cups[at - 1].year}", player_path(player, cup: page.cups[at - 1].year), class: "wc-tp-step", data: frame %><% else %><span></span><% end %>
+            <%= link_to "World Cup #{picked.year} →", tournament_path(picked.record.tournament), class: "wc-pill", data: { turbo_frame: "_top" } %>
+            <% if page.cups[at + 1] %><%= link_to "#{page.cups[at + 1].year} →", player_path(player, cup: page.cups[at + 1].year), class: "wc-tp-step", data: frame %><% else %><span></span><% end %>
+          </div>
+        </div>
+        <% if rows.any? %>
+          <%# Eight rows fill the panel at their plain size; fewer grow to fill the same space. %>
+          <div class="wc-pp-rows" style="--rs: <%= [[8.0 / rows.size, 1].max, 1.8].min.round(2) %>" role="list" aria-label="<%= player.name %>’s goals in <%= picked.year %>">
+            <% rows.each do |goal| %>
+              <% match = goal.match %>
+              <% opponent = goal.opponent_team %>
+              <% video = goal.video_links.find { !it.discarded? && it.is_active? && it.timestamp_validated_at.present? } %>
+              <div class="wc-pp-row" role="listitem">
+                <%= link_to goal_path(goal), class: "wc-pp-glink", aria: { label: "#{minute_mark(goal)} against #{opponent.name}, #{stage_in_sentence(match)}: the goal’s page" }, data: { turbo_frame: "_top" } do %>
+                  <span class="wc-display wc-pp-gmin"><%= minute_mark(goal) %></span>
+                  <span class="wc-pp-gmid">
+                    <span class="wc-pp-gopp"><span><%= opponent.flag_emoji %></span><span><%= opponent.name %></span></span>
+                    <span class="wc-pp-gsub"><%= player_goal_sub(goal) %></span>
+                  </span>
+                <% end %>
+                <% if video %>
+                  <% at_time = format_seconds_as_hms(video.starts_at_seconds) %>
+                  <%= link_to video_link_url(video), class: "wc-watch", target: "_blank", rel: "noopener", aria: { label: "Watch it on #{video_source_label(video)}#{", #{at_time} into the video" if at_time}" } do %><span class="wc-watch-ic" aria-hidden="true"></span><%= at_time || "Watch" %><% end %>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="wc-pp-none">
+            <p class="wc-display wc-pp-none-h">No goals</p>
+            <p class="wc-pp-none-p"><%= cup_none_said(picked, team) %></p>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</section>
