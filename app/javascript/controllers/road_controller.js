@@ -16,10 +16,22 @@ export default class extends Controller {
     this.current = this.order[0]
     this.followed = null
     this.still = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 1139px)")
+    this.listed = window.matchMedia("(max-width: 1139px)")
+    this.sideBySide = window.matchMedia("(min-width: 761px)")
+    // Tiles rewrap when the arena's width changes; its height follows the tiles, so it is ignored.
+    this.resizer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === this.arenaWidth) return
+      this.arenaWidth = entry.contentRect.width
+      this.queueAlign()
+    })
+    this.resizer.observe(this.arenaTarget)
+    document.fonts?.ready.then(() => this.queueAlign())
   }
 
   disconnect() {
     clearTimeout(this.timer)
+    cancelAnimationFrame(this.alignFrame)
+    this.resizer.disconnect()
   }
 
   pick(event) {
@@ -103,6 +115,65 @@ export default class extends Controller {
     this.noteTarget.textContent = this.notesValue[this.current] || ""
     this.paintFollow()
     this.paintPlay()
+    // A listed stage was hidden, so it had no size to align by until now.
+    if (this.listed.matches) this.queueAlign()
+  }
+
+  queueAlign() {
+    cancelAnimationFrame(this.alignFrame)
+    this.alignFrame = requestAnimationFrame(() => this.alignTiles())
+  }
+
+  // Every tile of a stage gives each scorer row, its note and its teams the room the fullest tile
+  // of that stage needs, so team names, scores and notes sit at the same height across the stage,
+  // whoever scored and whatever the note says. Rows are matched by role, as a walkover has one side.
+  // When that room no longer fits a stage's tiles, the stage is drawn a little smaller, step by
+  // step, until it does.
+  alignTiles() {
+    const stages = new Map()
+    this.unitTargets.filter((unit) => unit.classList.contains("wc-mt")).forEach((unit) => {
+      unit.dataset.zoom ||= unit.style.getPropertyValue("--z")
+      unit.style.setProperty("--z", unit.dataset.zoom)
+      const [first, second] = unit.querySelectorAll(".wc-mt-side .wc-mt-goals")
+      const tile = { unit, first, second, note: unit.querySelector(".wc-mt-note"), teams: unit.querySelector(".wc-mt-teams") }
+      this.release(tile)
+      const key = `${unit.dataset.stage} ${unit.dataset.third}`
+      stages.set(key, [...(stages.get(key) || []), tile])
+    })
+    if (!this.sideBySide.matches) return
+
+    stages.forEach((group) => {
+      // Only part of a tile scales with its zoom, so each step asks a little more than the ratio.
+      for (let step = 0; step < 6; step++) {
+        this.equalize(group)
+        const over = Math.max(...group.map(({ unit }) => this.overflow(unit)))
+        if (over <= 1) break
+        group.forEach((tile) => {
+          this.release(tile)
+          tile.unit.style.setProperty("--z", (parseFloat(tile.unit.style.getPropertyValue("--z")) / (over * 1.01)).toFixed(3))
+        })
+      }
+    })
+  }
+
+  release(tile) {
+    for (const role of ["first", "second", "note", "teams"]) if (tile[role]) tile[role].style.minHeight = ""
+  }
+
+  // Layout heights, not drawn ones: a hidden stage's tiles are scaled down. The teams go last,
+  // once their rows have grown, so a walkover's lone side lines up with the others' first.
+  equalize(group) {
+    const height = (slot) => parseFloat(getComputedStyle(slot).height) || 0
+    const passes = [["first", "second", "note"], ["teams"]]
+    passes.forEach((roles) => {
+      const most = roles.map((role) => Math.max(0, ...group.map((tile) => (tile[role] ? height(tile[role]) : 0))))
+      group.forEach((tile) => roles.forEach((role, i) => tile[role] && (tile[role].style.minHeight = `${most[i]}px`)))
+    })
+  }
+
+  overflow(unit) {
+    const inner = unit.querySelector(".wc-mt-in")
+    return inner.clientHeight ? inner.scrollHeight / inner.clientHeight : 1
   }
 
   labelStep(button, key, words) {

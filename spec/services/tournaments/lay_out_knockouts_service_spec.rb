@@ -11,7 +11,7 @@ RSpec.describe Tournaments::LayOutKnockoutsService do
 
     expect(service.call).to be(true)
     tiles = service.tiles.index_by(&:match)
-    expect(tiles[final]).to have_attributes(rect: [0.0, 0.0, 1.0, 1.0], layout: "wide", zoom: 2.54)
+    expect(tiles[final]).to have_attributes(rect: [0.0, 0.0, 1.0, 1.0], layout: "wide", zoom: 2.5)
     expect(quarters.map { tiles[it].rect }).to eq([[0.0, 0.0, 0.5, 0.5], [0.0, 0.5, 0.5, 0.5], [0.5, 0.0, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]])
     expect(quarters.map { tiles[it].mirror }).to eq([false, false, true, true])
   end

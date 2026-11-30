@@ -35,9 +35,12 @@
         </div>
       <% end %>
     </div>
-    <% if note %><p class="wc-mt-note"><%= note %></p><% end %>
+    <%# Always present, empty or not, so the road can give every tile of a stage the same room. %>
+    <p class="wc-mt-note"><%= note %></p>
     <% if tile.match %>
       <%= link_to tile.stage == "final" && !tile.third ? "See the whole final →" : "Match page →", match_path(tile.match), class: "wc-mt-link" %>
+    <% else %>
+      <span class="wc-mt-link" aria-hidden="true"></span>
     <% end %>
   </div>
 </div>

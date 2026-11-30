@@ -210,7 +210,7 @@
 .wc-mt.is-off { z-index: 1; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .5s ease, visibility 0s linear .65s; }
 .wc-mt-in { position: relative; box-sizing: border-box; display: flex; flex-direction: column; gap: calc(10px * var(--z)); height: 100%; padding: calc(16px * var(--z)) calc(18px * var(--z)); border-radius: 12px; overflow: hidden; background: radial-gradient(130% 70% at 50% -12%, rgba(240, 200, 112, .1), rgba(240, 200, 112, 0) 62%), #0b2217; border: 1px solid rgba(240, 200, 112, .14); transition: border-color .2s ease, box-shadow .2s ease, transform .65s cubic-bezier(.22, .8, .24, 1); }
 .wc-mt.is-off .wc-mt-in { transform: scale(.96); }
-.wc-mt-in > * { transition: opacity .25s ease .3s; }
+.wc-mt-in > * { flex-shrink: 0; transition: opacity .25s ease .3s; }
 .wc-mt.is-off .wc-mt-in > * { opacity: 0; transition: opacity .1s ease; }
 .wc-mt.on-path .wc-mt-in { border-color: #f0c870; box-shadow: 0 0 0 1px #f0c870, 0 14px 30px rgba(0, 0, 0, .45); }
 .wc-mt.is-final .wc-mt-in { background: radial-gradient(80% 90% at 50% -25%, rgba(240, 200, 112, .24), rgba(240, 200, 112, 0) 65%), #0b2217; }
@@ -231,7 +231,7 @@
 .wc-mt-side.is-follow .wc-mt-team { color: #f0c870; }
 .wc-mt-score { grid-area: score; font-size: calc(40px * var(--z)); font-weight: 800; line-height: .9; color: #6f7f73; font-variant-numeric: lining-nums tabular-nums; }
 .wc-mt-side.is-win .wc-mt-score { color: #f0c870; }
-.wc-mt-goals { grid-area: goals; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: calc(22px * var(--z)); }
+.wc-mt-goals { grid-area: goals; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 6px 14px; min-height: calc(24px * var(--z)); }
 .wc-mt-g { display: inline-flex; align-items: center; gap: 7px; font-size: calc(9px + 3px * var(--z)); color: #c9c3ad; }
 .wc-mt-face { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: calc(24px * var(--z)); height: calc(24px * var(--z)); border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(240, 200, 112, .5); font-size: calc(6px + 2px * var(--z)); }
 .wc-mt-face.is-og { background: #102b1e; color: #8f9e92; font-weight: 700; }
@@ -239,7 +239,7 @@
 .wc-mt.is-compact .wc-mt-goals, .wc-mt.is-third .wc-mt-goals { gap: 5px; }
 .wc-mt.is-compact .wc-mt-team { min-height: 30px; }
 .wc-mt.is-compact .wc-mt-link { min-height: 28px; }
-.wc-mt.is-third .wc-mt-in { gap: 8px; padding: 12px 18px; }
+.wc-mt.is-third .wc-mt-in { gap: calc(8px * var(--z)); padding: calc(12px * var(--z)) calc(18px * var(--z)); }
 .wc-mt.is-third .wc-mt-link { min-height: 24px; }
 .wc-mt.is-stacked .wc-mt-goals, .wc-mt.is-final .wc-mt-goals { align-items: flex-start; gap: 14px 18px; }
 .wc-mt.is-stacked .wc-mt-g, .wc-mt.is-final .wc-mt-g { flex-direction: column; gap: 8px; max-width: calc(64px * var(--z)); text-align: center; line-height: 1.25; }
@@ -434,6 +434,8 @@
   .wc-hero-title { gap: 14px; font-size: clamp(2.6rem, 15vw, 3.4rem); }
   .wc-road-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .wc-road-note { grid-column: 1 / -1; grid-row: 1; }
+  /* One card a row: nothing to line up with, so an empty note or link slot keeps no room. */
+  .wc-mt-note:empty, span.wc-mt-link:empty { display: none; }
   .wc-podium { margin: 24px 8px 0; }
   .wc-pd-1 { --fw: 96px; --nf: 16px; --sh: 120px; --rf: 52px; }
   .wc-pd-2 { --fw: 78px; --nf: 14px; --sh: 92px; --rf: 42px; }

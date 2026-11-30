@@ -12,8 +12,9 @@ module Tournaments
     LAYOUTS = %w[wide stacked wide compact compact].freeze
     LEVELS = { 1 => :semis, 2 => :quarters, 3 => :round_of_16, 4 => :round_of_32 }.freeze
     STAGES = %w[final semi_final quarter_final round_of_16 round_of_32].freeze
-    # By depth: the tile's content height at zoom 1, and the most zoom its width allows.
-    FIT = { 0 => [228, 2.6], 1 => [360, 2.0], 2 => [215, 1.3], 3 => [250, 1.0], 4 => [262, 1.0] }.freeze
+    # By depth: the tile's content height at zoom 1, and the most zoom its width allows. The
+    # content counts a line for the tile's note, which every tile of a stage keeps room for.
+    FIT = { 0 => [232, 2.6], 1 => [360, 2.0], 2 => [215, 1.3], 3 => [250, 1.0], 4 => [288, 1.0] }.freeze
     THIRD_FIT = [165, 1.3].freeze
     THIRD_RECT = [0.25, 0.7, 0.5, 0.3].freeze
     FINAL_SHARE = 0.7 # of the arena's height, when the match for third place sits below
