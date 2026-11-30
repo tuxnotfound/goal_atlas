@@ -407,7 +407,7 @@
   .wc-gc.is-split .wc-gc-back { border-left: 0; border-top: 1px solid rgba(240, 200, 112, .12); }
   .wc-mt { height: auto !important; }
   .wc-gc.is-off, .wc-mt.is-off { display: none; }
-  .wc-mt.is-wide .wc-mt-teams { flex-direction: column; }
+  .wc-mt.is-wide .wc-mt-teams { flex-direction: column; align-items: stretch; }
   .wc-mt.is-wide .wc-mt-side.is-home .wc-mt-team { flex-direction: row; text-align: left; }
   .wc-mt.is-wide .wc-mt-side.is-home .wc-mt-goals { justify-content: flex-start; }
   .wc-mt.is-wide .wc-mt-side.is-away { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "team score" "goals goals"; }
