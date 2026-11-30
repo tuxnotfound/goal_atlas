@@ -29,7 +29,7 @@
 .wc-touch { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px 48px; margin-top: 20px; padding: 30px; }
 .wc-touch p { margin: 12px 0 0; font-size: 15.5px; line-height: 1.65; color: #c9c3ad; text-wrap: balance; }
 .wc-touch-side { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
-.wc-page a.wc-touch-mail { padding: 6px 0; font-size: 30px; font-weight: 800; line-height: 1.1; color: #f0c870; }
+.wc-page a.wc-touch-mail { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 0; font-size: 30px; font-weight: 800; line-height: 1.1; color: #f0c870; }
 .wc-page a.wc-touch-mail:hover { color: #fef0c8; }
 
 /* Privacy Policy */
@@ -59,7 +59,7 @@
 
 .wc-mail { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px 48px; padding: 34px 36px; }
 .wc-mail-label { margin: 0; font-size: 17px; color: #c9c3ad; }
-.wc-page a.wc-mail-addr { display: inline-block; margin-top: 4px; padding: 6px 0; font-size: clamp(34px, 4.2vw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; color: #f0c870; overflow-wrap: anywhere; }
+.wc-page a.wc-mail-addr { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; padding: 6px 0; font-size: clamp(34px, 4.2vw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; color: #f0c870; overflow-wrap: anywhere; }
 .wc-page a.wc-mail-addr:hover { color: #fef0c8; }
 .wc-mail-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 .wc-pill.wc-copy { min-width: 160px; }
