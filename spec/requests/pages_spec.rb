@@ -15,6 +15,13 @@ RSpec.describe "Pages", type: :request do
       expect(response.body).to include("https://www.github.com/jfjelstul/worldcup")
       expect(response.body).to include("https://creativecommons.org/licenses/by-sa/4.0/legalcode")
     end
+
+    it "names API-Football as the source of the 2026 data" do
+      get about_path
+      expect(response.body).to include("datasets for 1930 to 2022")
+      expect(response.body).to include(">API-Football</a>")
+      expect(response.body).to include("https://www.api-football.com")
+    end
   end
 
   describe "GET /privacy" do
