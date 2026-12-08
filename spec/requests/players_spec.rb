@@ -63,5 +63,23 @@ RSpec.describe "Players", type: :request do
       get player_path(messi)
       expect(response).to have_http_status(:not_found)
     end
+
+    it "keeps the title free of the country when no other player has the name" do
+      get player_path(messi)
+      expect(response.body).to include("<title>Lionel Messi: World Cup Goals")
+    end
+
+    it "names the country in the title and description when two players share a name" do
+      uruguay  = create(:player, name: "Luis Suárez", nationality_team: create(:team, name: "Uruguay"))
+      colombia = create(:player, name: "Luis Suárez", nationality_team: create(:team, name: "Colombia"))
+
+      get player_path(uruguay)
+      expect(response.body).to include("<title>Luis Suárez (Uruguay): World Cup Goals")
+      expect(response.body).to include('<meta name="description" content="Luis Suárez (Uruguay) at the FIFA World Cup')
+
+      get player_path(colombia)
+      expect(response.body).to include("<title>Luis Suárez (Colombia): World Cup Goals")
+      expect(response.body).to include('<meta name="description" content="Luis Suárez (Colombia) at the FIFA World Cup')
+    end
   end
 end

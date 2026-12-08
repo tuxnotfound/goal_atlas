@@ -44,6 +44,20 @@ RSpec.describe Player, type: :model do
       expect(build(:player, nationality_team: nil)).to be_valid
     end
   end
+
+  describe "#namesake?" do
+    it "is true when another kept player has the same name" do
+      uruguay = create(:player, name: "Luis Suárez")
+      create(:player, name: "Luis Suárez")
+      expect(uruguay).to be_namesake
+    end
+
+    it "is false when the only other player with the name is discarded" do
+      uruguay = create(:player, name: "Luis Suárez")
+      create(:player, name: "Luis Suárez").discard
+      expect(uruguay).not_to be_namesake
+    end
+  end
 end
 
 # == Schema Information

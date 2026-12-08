@@ -45,6 +45,9 @@ class Player < ApplicationRecord
     player_images.kept.active.portrait.first || default_image
   end
 
+  # Another player has the same name, as the two Luis Suárez do.
+  def namesake? = Player.kept.where(name:).where.not(id:).exists?
+
   def image_for(tournament)
     return default_image if tournament.blank?
     player_images.kept.active.joins(:player_image_taggings)

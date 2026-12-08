@@ -1,5 +1,6 @@
-<% seo_for title: "#{@player.name}: World Cup Goals, Matches & Records",
-           description: "#{@player.name} at the FIFA World Cup: goals, matches, tournament records, awards, and highlights across every appearance." %>
+<% name = player_title_name(@player) %>
+<% seo_for title: "#{name}: World Cup Goals, Matches & Records",
+           description: "#{name} at the FIFA World Cup: goals, matches, tournament records, awards, and highlights across every appearance." %>
 <% content_for :main_class, "grow flex flex-col" %>
 <% content_for :head do %>
   <%= preload_link_tag "fraunces-latin-opsz-normal.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>

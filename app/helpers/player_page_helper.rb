@@ -14,6 +14,12 @@ module PlayerPageHelper
     safe_join([nation, player.position&.humanize, ("Born #{player.birth_date.strftime('%-d %B %Y')}" if player.birth_date)].compact, " · ")
   end
 
+  # "Luis Suárez (Uruguay)" when another player has his name, so the two pages' titles differ.
+  def player_title_name(player)
+    team = player.nationality_team
+    player.namesake? && team ? "#{player.name} (#{team.name})" : player.name
+  end
+
   # The name as large as its longest word allows beside the face.
   def player_name_size(name) = "#{[104, (600 / (0.47 * name.split.map(&:length).max)).floor].min}px"
 
