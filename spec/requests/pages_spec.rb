@@ -61,5 +61,15 @@ RSpec.describe "Pages", type: :request do
       expect(response.body).to include(privacy_url)
       expect(response.body).to include(contact_url)
     end
+
+    it "leaves out a team that redirects to its successor" do
+      germany = create(:team, :germany)
+      west_germany = create(:team, :west_germany, successor_team: germany)
+
+      get sitemap_path
+
+      expect(response.body).to include("<loc>#{team_url(germany)}</loc>")
+      expect(response.body).not_to include("<loc>#{team_url(west_germany)}</loc>")
+    end
   end
 end

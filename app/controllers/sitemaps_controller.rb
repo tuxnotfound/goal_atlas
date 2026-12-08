@@ -4,7 +4,8 @@ class SitemapsController < ApplicationController
     @matches     = Match.kept.order(:date, :match_number)
     @goals       = Goal.kept.order(:id)
     @players     = Player.kept.order(:name)
-    @teams       = Team.kept.order(:name)
+    # A team with a successor (West Germany) redirects to it, so only the successor is listed.
+    @teams       = Team.kept.where(successor_team_id: nil).order(:name)
 
     expires_in 1.hour, public: true
     render layout: false
