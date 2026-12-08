@@ -133,6 +133,19 @@ RSpec.describe "Goals", type: :request do
       expect(response.body).to include(match_path(match))
     end
 
+    it "names the assister and links his page" do
+      di_maria = create(:player, name: "Ángel Di María")
+      goal.update!(assist_player: di_maria)
+
+      get goal_path(goal)
+      expect(response.body).to include(%(Assisted by <a href="#{player_path(di_maria)}">Ángel Di María</a>))
+    end
+
+    it "has no assist line when the archive records no assist" do
+      get goal_path(goal)
+      expect(response.body).not_to include("Assisted by")
+    end
+
     it "uses a friendly slug" do
       expect(goal.slug).to include("lionel-messi-vs-france")
     end

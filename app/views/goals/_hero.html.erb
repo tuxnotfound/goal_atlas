@@ -20,6 +20,8 @@
             <span><%= goal.own_goal? ? "own goal, credited to" : "against" %></span>
             <%= link_to "#{other_side.flag_emoji} #{other_side.name}", team_path(other_side.successor_team || other_side) %>
           </p>
+          <% assist = goal.assist_player %>
+          <% if assist&.kept? %><p class="wc-gp-assist">Assisted by <%= link_to assist.name, player_path(assist) %></p><% end %>
         </div>
       </div>
       <div class="wc-gp-chips">
