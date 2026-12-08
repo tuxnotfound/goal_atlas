@@ -26,6 +26,15 @@ class Player < ApplicationRecord
   # The portrait the pages show. An association, so a list can preload it for every player.
   has_one :selected_portrait, -> { selected }, class_name: "StylizedPortrait", inverse_of: false
 
+  # Players the archive shows in play: a goal (an own goal too), an assist, a shootout kick or an
+  # award. A squad year alone shows no match, so those pages stay out of the sitemap and search.
+  scope :with_recorded_play, -> {
+    where(id: Goal.kept.select(:player_id))
+      .or(where(id: Goal.kept.select(:assist_player_id)))
+      .or(where(id: ShootoutKick.kept.select(:player_id)))
+      .or(where(id: TournamentAward.select(:player_id)))
+  }
+
   def selected_stylized_portrait
     stylized_portraits.selected.first
   end
@@ -47,6 +56,8 @@ class Player < ApplicationRecord
 
   # Another player has the same name, as the two Luis Suárez do.
   def namesake? = Player.kept.where(name:).where.not(id:).exists?
+
+  def recorded_play? = Player.with_recorded_play.exists?(id)
 
   def image_for(tournament)
     return default_image if tournament.blank?

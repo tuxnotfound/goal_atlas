@@ -45,6 +45,26 @@ RSpec.describe Player, type: :model do
     end
   end
 
+  describe ".with_recorded_play" do
+    it "holds a scorer, an own-goal scorer, an assister, a shootout kicker and an award winner" do
+      scorer, assister = create_list(:player, 2)
+      create(:goal, player: scorer, assist_player: assister)
+      own_goal = create(:goal, goal_type: :own_goal).player
+      kicker = create(:shootout_kick).player
+      winner = create(:tournament_award).player
+
+      expect(Player.with_recorded_play).to contain_exactly(scorer, own_goal, assister, kicker, winner)
+    end
+
+    it "leaves out a player with only a squad year" do
+      squad_only = create(:player)
+      create(:tournament_participation, player: squad_only)
+
+      expect(Player.with_recorded_play).not_to include(squad_only)
+      expect(squad_only).not_to be_recorded_play
+    end
+  end
+
   describe "#namesake?" do
     it "is true when another kept player has the same name" do
       uruguay = create(:player, name: "Luis Suárez")

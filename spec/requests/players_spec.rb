@@ -64,6 +64,20 @@ RSpec.describe "Players", type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
+    it "marks the page noindex when the archive shows him in no match" do
+      create(:tournament_participation, player: messi, tournament: create(:tournament, year: 2018))
+
+      get player_path(messi)
+      expect(response.body).to include('<meta name="robots" content="noindex,follow">')
+    end
+
+    it "leaves the page indexable once he has a goal" do
+      create(:goal, player: messi)
+
+      get player_path(messi)
+      expect(response.body).not_to include('name="robots"')
+    end
+
     it "keeps the title free of the country when no other player has the name" do
       get player_path(messi)
       expect(response.body).to include("<title>Lionel Messi: World Cup Goals")

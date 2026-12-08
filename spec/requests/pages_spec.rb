@@ -62,6 +62,17 @@ RSpec.describe "Pages", type: :request do
       expect(response.body).to include(contact_url)
     end
 
+    it "lists a scorer and leaves out a player with only a squad year" do
+      scorer = create(:goal).player
+      squad_only = create(:player)
+      create(:tournament_participation, player: squad_only)
+
+      get sitemap_path
+
+      expect(response.body).to include("<loc>#{player_url(scorer)}</loc>")
+      expect(response.body).not_to include("<loc>#{player_url(squad_only)}</loc>")
+    end
+
     it "leaves out a team that redirects to its successor" do
       germany = create(:team, :germany)
       west_germany = create(:team, :west_germany, successor_team: germany)

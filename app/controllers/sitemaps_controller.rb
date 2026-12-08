@@ -3,7 +3,7 @@ class SitemapsController < ApplicationController
     @tournaments = Tournament.kept.order(year: :asc)
     @matches     = Match.kept.order(:date, :match_number)
     @goals       = Goal.kept.order(:id)
-    @players     = Player.kept.order(:name)
+    @players     = Player.kept.with_recorded_play.order(:name)
     # A team with a successor (West Germany) redirects to it, so only the successor is listed.
     @teams       = Team.kept.where(successor_team_id: nil).order(:name)
 
