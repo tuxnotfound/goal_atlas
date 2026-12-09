@@ -59,9 +59,17 @@
 /* ─── Landing wall ───────────────────────────────────────────────────────
    The landing page (home/show) is one screen of player faces. Every face is
    a tile of one sprite, placed by --c/--r on a sheet of --wall-cols by
-   --wall-rows; wall_style and wall_face_tag set those inline. The tiles
-   scale with the window, and the sheet holds more rows than a screen shows,
-   so the wall is full at any size.
+   --wall-rows; wall_style and wall_face_tag set those inline.
+
+   The sheet holds 300 faces, so the wall is full only while the tiles are
+   large enough. --wall-tile, their smallest width, sees to that. 4.7vw, or
+   60px on a narrow window, keeps the wall to 21 columns, which leaves 14
+   full rows. A tall window needs more than that, and either of two widths
+   is enough for it: 6.6vh makes those 14 rows taller than the window, and
+   2.94vw + 2.94vh is never less than the side a tile needs for 300 of them
+   to cover the window's area. The smaller of the two changes the wall
+   least. No term has an upper limit: a tile that stops growing leaves a
+   large screen with more room than faces. The spotlight grows with the tile.
 
    A dark veil lies over the grid with one round hole in it: the spotlight.
    The veil is twice the wall's size with the hole at its centre, so sliding
@@ -74,6 +82,7 @@
 .wall {
   --wall-x: 18%;
   --wall-y: -8%;
+  --wall-tile: max(60px, 4.7vw, min(6.6vh, 2.94vw + 2.94vh));
   position: relative;
   overflow: hidden;
   min-height: 600px;
@@ -84,7 +93,7 @@
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(clamp(60px, 4.7vw, 104px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--wall-tile), 1fr));
   gap: 2px;
   align-content: start;
 }
@@ -133,7 +142,7 @@
   width: 200%;
   height: 200%;
   pointer-events: none;
-  background: radial-gradient(circle clamp(190px, 17vw, 400px) at 50% 50%, transparent 0, transparent 36%, rgb(5 26 15 / 0.86) 100%);
+  background: radial-gradient(circle max(190px, 17vw, var(--wall-tile) * 3.1) at 50% 50%, transparent 0, transparent 36%, rgb(5 26 15 / 0.86) 100%);
   transform: translate(var(--wall-x), var(--wall-y));
   animation: wall-drift 28s ease-in-out infinite alternate;
   will-change: transform;
